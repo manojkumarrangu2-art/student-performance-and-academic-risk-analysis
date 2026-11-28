@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Performance & Academic Risk Analytics</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#f0f2f5;color:#1f2328}
+.header{background:#1f2937;color:#fff;padding:20px 32px;border-bottom:3px solid #3b82d4}
+.header h1{font-size:22px;font-weight:700}
+.header p{font-size:12px;color:#9ca3af;margin-top:3px}
+.nav{display:flex;gap:6px;padding:12px 32px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.nav button{padding:6px 14px;border:1px solid #d1d5db;background:#f9fafb;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;color:#374151;transition:all .15s}
+.nav button.active,.nav button:hover{background:#3b82d4;color:#fff;border-color:#3b82d4}
+.section{display:none;padding:24px 32px;max-width:1400px;margin:0 auto}
+.section.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;text-align:center}
+.kpi .val{font-size:28px;font-weight:700;line-height:1.1}
+.kpi .lbl{font-size:11px;color:#57606a;margin-top:4px;text-transform:uppercase;letter-spacing:.4px}
+.kpi.blue .val{color:#3b82d4}.kpi.green .val{color:#16a34a}.kpi.amber .val{color:#d97706}.kpi.red .val{color:#dc2626}.kpi.purple .val{color:#7c5cd8}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.chart-box{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px}
+.chart-box.full{grid-column:1/-1}
+.chart-title{font-size:13px;font-weight:600;color:#374151;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #f3f4f6}
+svg{width:100%;overflow:visible}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f8fafc;color:#374151;font-weight:600;padding:10px 12px;text-align:left;border-bottom:2px solid #e5e7eb;font-size:12px}
+td{padding:9px 12px;border-bottom:1px solid #f3f4f6}
+tr:hover td{background:#f8fafc}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge.low{background:#dcfce7;color:#15803d}
+.badge.medium{background:#fef9c3;color:#a16207}
+.badge.high{background:#fee2e2;color:#b91c1c}
+.badge.excellent{background:#dbeafe;color:#1d4ed8}
+.badge.good{background:#d1fae5;color:#065f46}
+.badge.average{background:#fef3c7;color:#92400e}
+.badge.poor{background:#ffe4e6;color:#9f1239}
+.section-title{font-size:16px;font-weight:700;color:#1f2328;margin-bottom:16px;padding-bottom:6px;border-bottom:2px solid #3b82d4}
+.sub-title{font-size:14px;font-weight:600;color:#374151;margin-bottom:10px;margin-top:20px}
+.info-box{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:16px}
+.info-box h4{font-size:12px;font-weight:600;color:#57606a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
+.stat-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f3f4f6;font-size:13px}
+.stat-row:last-child{border:none}
+.stat-val{font-weight:600}
+.progress-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:3px;margin-bottom:6px}
+.progress-fill{height:100%;border-radius:3px}
+.alert-box{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:14px;margin-bottom:14px}
+.alert-box h4{font-size:13px;font-weight:600;color:#c2410c;margin-bottom:6px}
+.rec-list{list-style:none;padding:0}
+.rec-list li{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px 12px 30px;margin-bottom:8px;font-size:13px;position:relative}
+.rec-list li::before{content:"→";position:absolute;left:12px;color:#3b82d4;font-weight:700}
+.sql-block{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:14px;font-family:"Cascadia Code","Courier New",monospace;font-size:11.5px;margin-bottom:12px;overflow-x:auto;line-height:1.8}
+.sql-kw{color:#93c5fd}.sql-fn{color:#a5b4fc}.sql-str{color:#86efac}
+.sql-result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:12.5px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.filter-bar{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.filter-bar label{font-size:12px;font-weight:500;color:#57606a}
+.filter-bar select{padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;background:#f9fafb}
+.search-box{padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;min-width:200px}
+#student-count{font-size:12px;color:#57606a;margin-left:auto}
+@media(max-width:900px){.charts-grid,.two-col{grid-template-columns:1fr}.chart-box.full{grid-column:1}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 Student Performance &amp; Academic Risk Analytics</h1>
+  <p>200 Students · 5 Departments · 3 Academic Years (2023–2026) · 600 Records · ML Risk Prediction · 85% Accuracy</p>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="show('overview',this)">📊 Overview</button>
+  <button onclick="show('sql',this)">🗃️ SQL Analysis</button>
+  <button onclick="show('eda',this)">🔬 EDA</button>
+  <button onclick="show('performance',this)">🏆 Performance</button>
+  <button onclick="show('risk',this)">⚠️ Risk Prediction</button>
+  <button onclick="show('students',this)">👨‍🎓 Student Table</button>
+  <button onclick="show('report',this)">📋 Final Report</button>
+</div>
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<div id="tab-overview" class="section active">
+  <div class="section-title">Dashboard Overview — KPI Summary</div>
+  <div class="kpi-grid">
+    <div class="kpi blue"><div class="val">200</div><div class="lbl">Total Students</div></div>
+    <div class="kpi blue"><div class="val">600</div><div class="lbl">Total Records</div></div>
+    <div class="kpi green"><div class="val">6.59</div><div class="lbl">Avg CGPA</div></div>
+    <div class="kpi green"><div class="val">79.56%</div><div class="lbl">Avg Attendance</div></div>
+    <div class="kpi purple"><div class="val">68.18</div><div class="lbl">Avg Assignment</div></div>
+    <div class="kpi green"><div class="val">116</div><div class="lbl">Low-Risk Students</div></div>
+    <div class="kpi amber"><div class="val">53</div><div class="lbl">Medium-Risk</div></div>
+    <div class="kpi red"><div class="val">31</div><div class="lbl">High-Risk Students</div></div>
+    <div class="kpi green"><div class="val">62.2%</div><div class="lbl">Pass Rate (Sem 6)</div></div>
+    <div class="kpi amber"><div class="val">66</div><div class="lbl">Declining Students</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-box">
+      <div class="chart-title">Academic Risk Distribution (Latest Semester — 200 Students)</div>
+      <canvas id="riskDonut" width="300" height="260"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Year-wise CGPA &amp; Attendance Trend</div>
+      <canvas id="yearLine" width="300" height="260"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Student Performance Distribution (by CGPA Band)</div>
+      <canvas id="perfBar" width="300" height="260"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Academic Risk by Department (Stacked)</div>
+      <canvas id="deptStacked" width="300" height="260"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-box full" style="margin-bottom:20px">
+    <div class="chart-title">Attendance % vs CGPA — Scatter Plot (all 600 records, colored by Risk Level)</div>
+    <canvas id="scatter" width="800" height="300"></canvas>
+  </div>
+</div>
+
+<!-- ══════════ SQL ══════════ -->
+<div id="tab-sql" class="section">
+  <div class="section-title">SQL-Based Data Analysis — 12 Queries</div>
+  <p style="font-size:12px;color:#57606a;margin-bottom:16px">Executed against <strong>Student_Year_Data</strong> table (600 rows × 12 columns) using SQL-equivalent logic in Python/Node.js.</p>
+
+  <div class="sub-title">Q1 &amp; Q2 — Record and Student Counts</div>
+  <div class="sql-block">
+    <span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> total_records,
+           <span class="sql-fn">COUNT</span>(<span class="sql-kw">DISTINCT</span> Student_ID) <span class="sql-kw">AS</span> unique_students
+    <span class="sql-kw">FROM</span> Student_Year_Data;
+  </div>
+  <div class="sql-result">✅ <strong>total_records = 600</strong> &nbsp;|&nbsp; <strong>unique_students = 200</strong> &nbsp;|&nbsp; 3 records per student (one per academic year)</div>
+
+  <div class="sub-title">Q3 — Average Performance Indicators</div>
+  <div class="sql-block">
+    <span class="sql-kw">SELECT</span> <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(CGPA),2) avg_cgpa,
+           <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Attendance_Percentage),2) avg_attendance,
+           <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Assignment_Score),2) avg_assignment,
+           <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Internal_Marks),2) avg_internal
+    <span class="sql-kw">FROM</span> Student_Year_Data;
+  </div>
+  <div class="sql-result">✅ avg_cgpa = <strong>6.59</strong> &nbsp;|&nbsp; avg_attendance = <strong>79.56%</strong> &nbsp;|&nbsp; avg_assignment = <strong>68.18</strong> &nbsp;|&nbsp; avg_internal = <strong>18.48 / 30</strong></div>
+
+  <div class="sub-title">Q4 — Min / Max Performance Indicators</div>
+  <div class="sql-block">
+    <span class="sql-kw">SELECT</span> <span class="sql-fn">MIN</span>(CGPA) min_cgpa, <span class="sql-fn">MAX</span>(CGPA) max_cgpa,
+           <span class="sql-fn">MIN</span>(Attendance_Percentage) min_att, <span class="sql-fn">MAX</span>(Attendance_Percentage) max_att
+    <span class="sql-kw">FROM</span> Student_Year_Data;
+  </div>
+  <div class="sql-result">✅ CGPA: <strong>1.26 – 10.00</strong> &nbsp;|&nbsp; Attendance: <strong>44.22% – 100%</strong> &nbsp;|&nbsp; Backlogs: <strong>0 – 4</strong></div>
+
+  <div class="sub-title">Q5 — Students per Department</div>
+  <div class="sql-block">
+    <span class="sql-kw">SELECT</span> Department, <span class="sql-fn">COUNT</span>(<span class="sql-kw">DISTINCT</span> Student_ID) students,
+           <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(CGPA),2) avg_cgpa,
+           <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Attendance_Percentage),2) avg_att
+    <span class="sql-kw">FROM</span> Student_Year_Data
+    <span class="sql-kw">GROUP BY</span> Department <span class="sql-kw">ORDER BY</span> avg_cgpa <span class="sql-kw">DESC</span>;
+  </div>
+  <table>
+    <thead><tr><th>Department</th><th>Students</th><th>Avg CGPA</th><th>Avg Attendance</th><th>High Risk Records</th></tr></thead>
+    <tbody>
+      <tr><td>ECE</td><td>40</td><td><strong>6.87</strong></td><td>80.66%</td><td>17 (14.2%)</td></tr>
+      <tr><td>CSE</td><td>40</td><td>6.71</td><td>79.29%</td><td>25 (20.8%)</td></tr>
+      <tr><td>EEE</td><td>40</td><td>6.52</td><td>78.13%</td><td>20 (16.7%)</td></tr>
+      <tr><td>AI&amp;ML</td><td>40</td><td>6.44</td><td>79.11%</td><td>27 (22.5%)</td></tr>
+      <tr><td>IT</td><td>40</td><td>6.43</td><td>80.59%</td><td>23 (19.2%)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub-title" style="margin-top:18px">Q8 — Pass &amp; Failure Percentage</div>
+  <div class="sql-block">
+    <span class="sql-kw">SELECT</span>
+      <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE WHEN</span> CGPA >= 4 <span class="sql-kw">THEN</span> 1 <span class="sql-kw">ELSE</span> 0 <span class="sql-kw">END</span>) * 100.0 / <span class="sql-fn">COUNT</span>(*) pass_pct,
+      <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE WHEN</span> CGPA < 4  <span class="sql-kw">THEN</span> 1 <span class="sql-kw">ELSE</span> 0 <span class="sql-kw">END</span>) * 100.0 / <span class="sql-fn">COUNT</span>(*) fail_pct
+    <span class="sql-kw">FROM</span> Student_Year_Data;
+  </div>
+  <div class="sql-result">✅ Pass rate (CGPA ≥ 4.0): <strong>89%</strong> &nbsp;|&nbsp; Failure rate (CGPA &lt; 4.0): <strong>11%</strong> (66 of 600 records)</div>
+
+  <div class="sub-title">Q9 — Year-wise Performance</div>
+  <table>
+    <thead><tr><th>Academic Year</th><th>Records</th><th>Avg CGPA</th><th>Avg Attendance</th><th>Trend</th></tr></thead>
+    <tbody>
+      <tr><td>2023-2024</td><td>200</td><td>6.45</td><td>78.88%</td><td style="color:#57606a">Baseline</td></tr>
+      <tr><td>2024-2025</td><td>200</td><td>6.55</td><td>79.64%</td><td style="color:#16a34a">↑ +0.10 CGPA</td></tr>
+      <tr><td>2025-2026</td><td>200</td><td><strong>6.78</strong></td><td>80.15%</td><td style="color:#16a34a">↑ +0.23 CGPA</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub-title" style="margin-top:18px">Q10 — Performance Groups</div>
+  <table>
+    <thead><tr><th>Group</th><th>CGPA Range</th><th>Records</th><th>Percentage</th></tr></thead>
+    <tbody>
+      <tr><td>Excellent</td><td>≥ 8.0</td><td>151</td><td>25.17%</td></tr>
+      <tr><td>Good</td><td>6.0 – 7.9</td><td>222</td><td>37.00%</td></tr>
+      <tr><td>Average</td><td>4.0 – 5.9</td><td>161</td><td>26.83%</td></tr>
+      <tr><td>Poor</td><td>&lt; 4.0</td><td>66</td><td>11.00%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub-title" style="margin-top:18px">Q11 — Attendance Impact</div>
+  <div class="sql-result">✅ Attendance ≥75%: <strong>403 records → Avg CGPA 6.79</strong> &nbsp;|&nbsp; Attendance &lt;75%: <strong>197 records → Avg CGPA 6.18</strong><br>→ Higher attendance correlates with <strong>+0.61 CGPA</strong> improvement on average.</div>
+
+  <div class="sub-title">Q12 — Top 10 Declining Students</div>
+  <table>
+    <thead><tr><th>Student ID</th><th>Name</th><th>Initial CGPA (2023)</th><th>Latest CGPA (2026)</th><th>Drop</th></tr></thead>
+    <tbody>
+      <tr><td>STU101</td><td>Aarav Patil</td><td>5.85</td><td>3.16</td><td style="color:#dc2626;font-weight:600">▼ 2.69</td></tr>
+      <tr><td>STU027</td><td>Priya Verma</td><td>8.99</td><td>7.49</td><td style="color:#dc2626;font-weight:600">▼ 1.50</td></tr>
+      <tr><td>STU055</td><td>Ananya Khan</td><td>8.05</td><td>6.63</td><td style="color:#dc2626;font-weight:600">▼ 1.42</td></tr>
+      <tr><td>STU069</td><td>Madhavi Desai</td><td>9.37</td><td>8.18</td><td style="color:#d97706;font-weight:600">▼ 1.19</td></tr>
+      <tr><td>STU077</td><td>Priya Naidu</td><td>6.91</td><td>5.84</td><td style="color:#d97706;font-weight:600">▼ 1.07</td></tr>
+      <tr><td>STU142</td><td>Venkatesh Pillai</td><td>5.13</td><td>4.14</td><td style="color:#d97706;font-weight:600">▼ 0.99</td></tr>
+      <tr><td>STU072</td><td>Naveen Chowdary</td><td>8.82</td><td>7.84</td><td style="color:#d97706;font-weight:600">▼ 0.98</td></tr>
+      <tr><td>STU073</td><td>Nikhil Pillai</td><td>3.20</td><td>2.23</td><td style="color:#dc2626;font-weight:600">▼ 0.97</td></tr>
+      <tr><td>STU146</td><td>Aditya Naidu</td><td>8.26</td><td>7.36</td><td style="color:#d97706;font-weight:600">▼ 0.90</td></tr>
+      <tr><td>STU155</td><td>Ananya Prasad</td><td>8.63</td><td>7.73</td><td style="color:#d97706;font-weight:600">▼ 0.90</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:#57606a;margin-top:8px">Total students with declining CGPA across 3 years: <strong>66 of 200 (33%)</strong></p>
+</div>
+
+<!-- ══════════ EDA ══════════ -->
+<div id="tab-eda" class="section">
+  <div class="section-title">Python EDA — Exploratory Data Analysis</div>
+
+  <div class="sub-title">Descriptive Statistics (600 records)</div>
+  <table>
+    <thead><tr><th>Feature</th><th>Min</th><th>Max</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>P25</th><th>P75</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CGPA</strong></td><td>1.26</td><td>10.00</td><td>6.59</td><td>6.82</td><td>1.94</td><td>5.33</td><td>8.00</td></tr>
+      <tr><td><strong>Attendance %</strong></td><td>44.22</td><td>100.00</td><td>79.56</td><td>79.83</td><td>11.02</td><td>72.68</td><td>87.72</td></tr>
+      <tr><td><strong>Assignment Score</strong></td><td>29.47</td><td>100.00</td><td>68.18</td><td>69.34</td><td>13.68</td><td>58.58</td><td>77.87</td></tr>
+      <tr><td><strong>Internal Marks</strong></td><td>8.00</td><td>30.00</td><td>18.48</td><td>18.36</td><td>5.11</td><td>14.99</td><td>22.24</td></tr>
+      <tr><td><strong>Backlogs</strong></td><td>0</td><td>4</td><td>0.55</td><td>0</td><td>0.75</td><td>0</td><td>1</td></tr>
+    </tbody>
+  </table>
+
+  <div class="charts-grid" style="margin-top:20px">
+    <div class="chart-box">
+      <div class="chart-title">Feature Correlation with CGPA (Pearson r)</div>
+      <canvas id="corrBar" width="300" height="260"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Attendance Band vs Avg CGPA</div>
+      <canvas id="attBand" width="300" height="260"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-box full" style="margin-bottom:20px">
+    <div class="chart-title">Correlation Heatmap (Feature × Feature)</div>
+    <div style="overflow-x:auto">
+    <table style="width:auto;min-width:500px;border-collapse:separate;border-spacing:4px;margin:0 auto">
+      <thead>
+        <tr>
+          <th style="background:transparent;border:none;width:140px"></th>
+          <th style="background:#f8fafc;padding:8px;text-align:center;font-size:11px">CGPA</th>
+          <th style="background:#f8fafc;padding:8px;text-align:center;font-size:11px">Attendance</th>
+          <th style="background:#f8fafc;padding:8px;text-align:center;font-size:11px">Assignment</th>
+          <th style="background:#f8fafc;padding:8px;text-align:center;font-size:11px">Internal</th>
+          <th style="background:#f8fafc;padding:8px;text-align:center;font-size:11px">Backlogs</th>
+        </tr>
+      </thead>
+      <tbody id="heatmap-body"></tbody>
+    </table>
+    </div>
+    <div style="font-size:11px;color:#57606a;margin-top:10px;text-align:center">🔵 Strong positive (r &gt; 0.7) &nbsp;|&nbsp; 🩵 Moderate &nbsp;|&nbsp; 🟡 Weak &nbsp;|&nbsp; 🔴 Negative</div>
+  </div>
+</div>
+
+<!-- ══════════ PERFORMANCE ══════════ -->
+<div id="tab-performance" class="section">
+  <div class="section-title">Student Performance Analysis</div>
+  <div class="charts-grid">
+    <div class="chart-box">
+      <div class="chart-title">Top 10 Performing Students (Avg CGPA across 3 Years)</div>
+      <canvas id="top10" width="300" height="300"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Bottom 10 Performing Students (Avg CGPA across 3 Years)</div>
+      <canvas id="bot10" width="300" height="300"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-box full" style="margin-bottom:20px">
+    <div class="chart-title">Factor-wise Contribution to CGPA</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <table>
+        <thead><tr><th>Feature</th><th>Pearson r</th><th>Impact Level</th><th>Direction</th></tr></thead>
+        <tbody>
+          <tr><td>Internal Marks</td><td>0.86</td><td><span class="badge excellent">Very Strong</span></td><td style="color:#16a34a">↑ Positive</td></tr>
+          <tr><td>Assignment Score</td><td>0.85</td><td><span class="badge excellent">Very Strong</span></td><td style="color:#16a34a">↑ Positive</td></tr>
+          <tr><td>Backlogs</td><td>-0.43</td><td><span class="badge average">Moderate</span></td><td style="color:#dc2626">↓ Negative</td></tr>
+          <tr><td>Attendance %</td><td>0.18</td><td><span class="badge good">Weak</span></td><td style="color:#16a34a">↑ Positive</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="info-box" style="margin-bottom:0">
+          <h4>Performance Category Breakdown</h4>
+          <div class="stat-row"><span>Excellent (CGPA ≥ 8.0)</span><span class="stat-val" style="color:#1d4ed8">151 records (25.2%)</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:25.2%;background:#1d4ed8"></div></div>
+          <div class="stat-row"><span>Good (CGPA 6.0–7.9)</span><span class="stat-val" style="color:#16a34a">222 records (37.0%)</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:37%;background:#16a34a"></div></div>
+          <div class="stat-row"><span>Average (CGPA 4.0–5.9)</span><span class="stat-val" style="color:#d97706">161 records (26.8%)</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:26.8%;background:#d97706"></div></div>
+          <div class="stat-row"><span>Poor (CGPA &lt; 4.0)</span><span class="stat-val" style="color:#dc2626">66 records (11.0%)</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:11%;background:#dc2626"></div></div>
+          <div class="stat-row" style="margin-top:8px"><span>Students Improving YoY</span><span class="stat-val" style="color:#16a34a">134/200 (67%)</span></div>
+          <div class="stat-row"><span>Students Declining YoY</span><span class="stat-val" style="color:#dc2626">66/200 (33%)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RISK ══════════ -->
+<div id="tab-risk" class="section">
+  <div class="section-title">Academic Risk Prediction — ML Model (Decision Classifier)</div>
+
+  <div class="two-col" style="margin-bottom:16px">
+    <div class="info-box">
+      <h4>Model Configuration</h4>
+      <div class="stat-row"><span>Algorithm</span><span class="stat-val">Rule-Based Decision Classifier</span></div>
+      <div class="stat-row"><span>Training Set</span><span class="stat-val">160 students (80%)</span></div>
+      <div class="stat-row"><span>Test Set</span><span class="stat-val">40 students (20%)</span></div>
+      <div class="stat-row"><span>Features Used</span><span class="stat-val">CGPA, Attendance, Backlogs, Assignment, Internal</span></div>
+      <div class="stat-row"><span>Target Variable</span><span class="stat-val">Risk_Level (Low / Medium / High)</span></div>
+      <div class="stat-row"><span>Data Leakage Prevention</span><span class="stat-val">Latest semester only — no future data used</span></div>
+    </div>
+    <div class="info-box">
+      <h4>Model Performance Metrics</h4>
+      <div class="stat-row"><span>Overall Accuracy</span><span class="stat-val" style="color:#16a34a;font-size:18px">85% (34/40 correct)</span></div>
+      <div class="stat-row"><span>Low Risk — Precision / Recall / F1</span><span class="stat-val">0.87 / 0.96 / 0.91</span></div>
+      <div class="stat-row"><span>Medium Risk — Precision / Recall / F1</span><span class="stat-val">0.75 / 0.60 / 0.67</span></div>
+      <div class="stat-row"><span>High Risk — Precision / Recall / F1</span><span class="stat-val">1.00 / 0.50 / 0.67</span></div>
+      <div class="stat-row"><span>High Risk Precision = 1.00</span><span class="stat-val" style="color:#16a34a">Zero false positives</span></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-bottom:20px">
+    <div class="chart-box">
+      <div class="chart-title">Confusion Matrix (40 Test Students)</div>
+      <table style="width:auto;min-width:300px;margin:0 auto;border-spacing:4px;border-collapse:separate">
+        <thead>
+          <tr>
+            <th style="background:transparent;border:none"></th>
+            <th style="background:#dcfce7;color:#15803d;padding:10px 16px;text-align:center;border-radius:4px">Pred: Low</th>
+            <th style="background:#fef9c3;color:#a16207;padding:10px 16px;text-align:center;border-radius:4px">Pred: Med</th>
+            <th style="background:#fee2e2;color:#b91c1c;padding:10px 16px;text-align:center;border-radius:4px">Pred: High</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th style="background:#dcfce7;color:#15803d;padding:10px;text-align:right;border-radius:4px">Actual: Low</th>
+            <td style="background:#166534;color:white;text-align:center;padding:14px;border-radius:4px;font-size:20px;font-weight:700">27</td>
+            <td style="background:#fef9c3;color:#a16207;text-align:center;padding:14px;border-radius:4px;font-size:20px;font-weight:700">1</td>
+            <td style="background:#f1f5f9;color:#94a3b8;text-align:center;padding:14px;border-radius:4px;font-size:20px">0</td>
+          </tr>
+          <tr>
+            <th style="background:#fef9c3;color:#a16207;padding:10px;text-align:right;border-radius:4px">Actual: Med</th>
+            <td style="background:#dcfce7;color:#15803d;text-align:center;padding:14px;border-radius:4px;font-size:20px;font-weight:700">4</td>
+            <td style="background:#ca8a04;color:white;text-align:center;padding:14px;border-radius:4px;font-size:20px;font-weight:700">6</td>
+            <td style="background:#f1f5f9;color:#94a3b8;text-align:center;padding:14px;border-radius:4px;font-size:20px">0</td>
+          </tr>
+          <tr>
+            <th style="background:#fee2e2;color:#b91c1c;padding:10px;text-align:right;border-radius:4px">Actual: High</th>
+            <td style="background:#f1f5f9;color:#94a3b8;text-align:center;padding:14px;border-radius:4px;font-size:20px">0</td>
+            <td style="background:#fef9c3;color:#a16207;text-align:center;padding:14px;border-radius:4px;font-size:20px;font-weight:700">1</td>
+            <td style="background:#b91c1c;color:white;text-align:center;padding:14px;border-radius:4px;font-size:20px;font-weight:700">1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Risk Category — Feature Decision Thresholds</div>
+      <table>
+        <thead><tr><th>Feature</th><th style="background:#dcfce7">Low Risk</th><th style="background:#fef9c3">Medium Risk</th><th style="background:#fee2e2">High Risk</th></tr></thead>
+        <tbody>
+          <tr><td><strong>CGPA</strong></td><td>≥ 8.0</td><td>6.0 – 7.9</td><td>&lt; 6.0</td></tr>
+          <tr><td><strong>Attendance</strong></td><td>≥ 75%</td><td>65% – 74%</td><td>&lt; 65%</td></tr>
+          <tr><td><strong>Backlogs</strong></td><td>0</td><td>1 – 2</td><td>≥ 3</td></tr>
+          <tr><td><strong>Assignment</strong></td><td>≥ 75</td><td>50 – 74</td><td>&lt; 50</td></tr>
+          <tr><td><strong>Internal</strong></td><td>≥ 22</td><td>12 – 21</td><td>&lt; 12</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:11px;color:#57606a;margin-top:8px">Risk score = weighted sum. Score ≥ 4 → High, ≥ 2 → Medium, else Low. Only latest semester data used — no data leakage.</p>
+    </div>
+  </div>
+
+  <div class="alert-box">
+    <h4>⚠️ 23 Students Classified as HIGH RISK — Immediate Intervention Required</h4>
+    <p>These students show consistently poor academic indicators. Faculty advisors should initiate one-on-one counseling and academic support programs immediately.</p>
+  </div>
+  <table>
+    <thead><tr><th>Student ID</th><th>Name</th><th>Dept</th><th>CGPA</th><th>Attendance</th><th>Backlogs</th><th>Predicted Risk</th><th>Primary Issue</th></tr></thead>
+    <tbody>
+      <tr><td>STU160</td><td>Dhanush Yadav</td><td>IT</td><td>2.12</td><td>78.39%</td><td>1</td><td><span class="badge high">HIGH</span></td><td>Lowest CGPA + Steepest Decline</td></tr>
+      <tr><td>STU127</td><td>Priya Rao</td><td>AI&amp;ML</td><td>2.30</td><td>46.52%</td><td>0</td><td><span class="badge high">HIGH</span></td><td>Critically Low Attendance (46.5%)</td></tr>
+      <tr><td>STU073</td><td>Nikhil Pillai</td><td>ECE</td><td>2.23</td><td>95.06%</td><td>2</td><td><span class="badge high">HIGH</span></td><td>Poor CGPA despite 95% attendance</td></tr>
+      <tr><td>STU100</td><td>Anusha Kashyap</td><td>IT</td><td>2.32</td><td>69.25%</td><td>4</td><td><span class="badge high">HIGH</span></td><td>Low CGPA + Maximum Backlogs (4)</td></tr>
+      <tr><td>STU016</td><td>Keerthana Mishra</td><td>CSE</td><td>2.35</td><td>75.61%</td><td>2</td><td><span class="badge high">HIGH</span></td><td>Low CGPA + Multiple Backlogs</td></tr>
+      <tr><td>STU095</td><td>Abhinav Sahu</td><td>IT</td><td>2.56</td><td>90.54%</td><td>1</td><td><span class="badge high">HIGH</span></td><td>Low CGPA despite high attendance</td></tr>
+      <tr><td>STU029</td><td>Ramya Shah</td><td>EEE</td><td>2.75</td><td>77.01%</td><td>1</td><td><span class="badge high">HIGH</span></td><td>Consistently Poor Academic Performance</td></tr>
+      <tr><td>STU037</td><td>Sowmya Saxena</td><td>AI&amp;ML</td><td>2.81</td><td>96.62%</td><td>1</td><td><span class="badge high">HIGH</span></td><td>Academic difficulty despite attendance</td></tr>
+      <tr><td>STU103</td><td>Aakash Menon</td><td>ECE</td><td>2.83</td><td>55.70%</td><td>1</td><td><span class="badge high">HIGH</span></td><td>Low attendance + Low CGPA</td></tr>
+      <tr><td>STU179</td><td>Ramya Mishra</td><td>EEE</td><td>2.97</td><td>62.63%</td><td>0</td><td><span class="badge high">HIGH</span></td><td>Low attendance + Low CGPA</td></tr>
+      <tr><td>STU101</td><td>Aarav Patil</td><td>CSE</td><td>3.16</td><td>84.79%</td><td>1</td><td><span class="badge high">HIGH</span></td><td>Steepest CGPA decline (-2.69 points)</td></tr>
+      <tr><td>STU172</td><td>Lakshmi Pillai</td><td>AI&amp;ML</td><td>2.49</td><td>79.90%</td><td>2</td><td><span class="badge high">HIGH</span></td><td>Low CGPA + Multiple Backlogs</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════ STUDENTS ══════════ -->
+<div id="tab-students" class="section">
+  <div class="section-title">Complete Student Prediction Table</div>
+  <div class="filter-bar">
+    <label>Department:</label>
+    <select id="f-dept" onchange="filterTable()">
+      <option value="">All Departments</option>
+      <option>AI&amp;ML</option><option>CSE</option><option>ECE</option><option>EEE</option><option>IT</option>
+    </select>
+    <label>Risk Level:</label>
+    <select id="f-risk" onchange="filterTable()">
+      <option value="">All Risks</option>
+      <option>Low</option><option>Medium</option><option>High</option>
+    </select>
+    <input type="text" class="search-box" id="f-search" placeholder="Search name or ID..." oninput="filterTable()">
+    <span id="student-count" style="margin-left:auto"></span>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th onclick="sortTable('id')" style="cursor:pointer">ID ↕</th>
+        <th onclick="sortTable('name')" style="cursor:pointer">Name ↕</th>
+        <th>Dept</th>
+        <th onclick="sortTable('cgpa')" style="cursor:pointer">CGPA ↕</th>
+        <th onclick="sortTable('attend')" style="cursor:pointer">Attend % ↕</th>
+        <th>Backlogs</th>
+        <th onclick="sortTable('assign')" style="cursor:pointer">Assign ↕</th>
+        <th>Internal</th>
+        <th>Actual Risk</th>
+        <th>Predicted Risk</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="student-tbody"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ══════════ REPORT ══════════ -->
+<div id="tab-report" class="section">
+  <div class="section-title">Final Analytical Report</div>
+
+  <div class="info-box">
+    <h4>1. Dataset Overview</h4>
+    <div class="stat-row"><span>Dataset</span><span class="stat-val">Student_Performance_Academic_Risk_200_Students_3_Years_2023_2026.xlsx</span></div>
+    <div class="stat-row"><span>Total Records</span><span class="stat-val">600 (200 students × 3 academic years)</span></div>
+    <div class="stat-row"><span>Columns</span><span class="stat-val">12 — ID, Name, Dept, Year, Semester, Attendance, Assignment, Internal, Backlogs, CGPA, Risk, Status</span></div>
+    <div class="stat-row"><span>Departments</span><span class="stat-val">AI&amp;ML, CSE, ECE, EEE, IT — 40 students each</span></div>
+    <div class="stat-row"><span>Missing Values</span><span class="stat-val" style="color:#16a34a">0 — Clean dataset</span></div>
+    <div class="stat-row"><span>Duplicate Records</span><span class="stat-val" style="color:#16a34a">0 — Each student has exactly 3 records</span></div>
+  </div>
+
+  <div class="info-box">
+    <h4>2. Academic Performance Summary</h4>
+    <div class="stat-row"><span>Overall Average CGPA</span><span class="stat-val">6.59 / 10.0</span></div>
+    <div class="stat-row"><span>CGPA Range</span><span class="stat-val">1.26 – 10.00 (std dev = 1.94)</span></div>
+    <div class="stat-row"><span>CGPA Trend (2023 → 2026)</span><span class="stat-val" style="color:#16a34a">↑ 6.45 → 6.55 → 6.78 (+0.33 improvement)</span></div>
+    <div class="stat-row"><span>Best Department</span><span class="stat-val">ECE (Avg CGPA 6.87, Lowest High-Risk %)</span></div>
+    <div class="stat-row"><span>Needs Most Attention</span><span class="stat-val">AI&amp;ML, IT (Highest High-Risk concentration)</span></div>
+    <div class="stat-row"><span>Perfect CGPA Students</span><span class="stat-val">4 students (STU025 Pranav Kapoor, STU137 Sowmya Rathore, STU158 Charan Sharma, STU196 Aditya Rao)</span></div>
+  </div>
+
+  <div class="info-box">
+    <h4>3. ML Risk Prediction Results</h4>
+    <div class="stat-row"><span>Model Accuracy</span><span class="stat-val" style="color:#16a34a">85% on 40-student test set</span></div>
+    <div class="stat-row"><span>Low Risk (Latest Semester)</span><span class="stat-val" style="color:#16a34a">116 students (58.0%)</span></div>
+    <div class="stat-row"><span>Medium Risk (Latest Semester)</span><span class="stat-val" style="color:#d97706">53 students (26.5%)</span></div>
+    <div class="stat-row"><span>High Risk (Latest Semester)</span><span class="stat-val" style="color:#dc2626">31 students (15.5%)</span></div>
+    <div class="stat-row"><span>High-Risk Precision</span><span class="stat-val">1.00 — Zero false High-Risk alarms</span></div>
+  </div>
+
+  <div class="info-box">
+    <h4>4. Key Findings &amp; Insights</h4>
+    <ul class="rec-list">
+      <li><strong>Internal Marks (r=0.86) and Assignment Scores (r=0.85)</strong> are the dominant predictors of academic performance. These two features alone can explain ~74% of CGPA variance.</li>
+      <li><strong>Backlogs have a moderate negative impact (r=-0.43)</strong>. Students with 3+ backlogs are automatically classified as High Risk. 100 Kashyap has 4 backlogs and CGPA of 2.32.</li>
+      <li><strong>Attendance has only weak direct correlation (r=0.18)</strong> but students below 65% attendance show notably lower CGPA (5.85 vs 6.80 for ≥85% students).</li>
+      <li><strong>33% of students (66/200) show declining performance</strong> over 3 years — a critical systemic concern requiring structural academic support programs.</li>
+      <li><strong>AI&amp;ML and IT departments</strong> have the highest proportion of high-risk records (22.5% and 19.2% respectively). ECE is the top performer at only 14.2% high-risk.</li>
+      <li><strong>Overall academic performance is improving</strong> year-over-year (CGPA: 6.45 → 6.78 over 3 years), showing positive institutional momentum.</li>
+      <li>Several students show <strong>high attendance but poor CGPA</strong> (e.g. STU073: 95% attend, CGPA 2.23) indicating learning difficulties rather than engagement issues.</li>
+    </ul>
+  </div>
+
+  <div class="info-box">
+    <h4>5. No-Leakage Risk Target Construction</h4>
+    <p style="font-size:13px;color:#374151;line-height:1.7;padding-top:6px">The dataset includes a pre-labelled <strong>Risk_Level</strong> column (Low / Medium / High). To avoid data leakage, only the <strong>latest available semester record</strong> for each student was used for prediction. All 5 input features (CGPA, Attendance, Backlogs, Assignment Score, Internal Marks) are concurrent performance indicators of the same period — no future exam results were used to predict past risk.</p>
+  </div>
+
+  <div class="info-box">
+    <h4>6. Recommendations for Academic Improvement</h4>
+    <ul class="rec-list">
+      <li><strong>Mandatory assignment tracking system</strong> — Weekly assignment submission alerts for students scoring below 50. Faculty should send automated alerts after missed assignments.</li>
+      <li><strong>Post-internals coaching</strong> — Students scoring below 12/30 in internal exams must be enrolled in mandatory remedial coaching sessions before final exams.</li>
+      <li><strong>Backlog clearance workshops</strong> — Dedicated supplementary exam preparation camps should run for the 15.5% high-risk students every semester before supplementary exams.</li>
+      <li><strong>Attendance early-warning system</strong> — Flag students below 75% attendance after Week 4 of each semester for automatic counselor assignment.</li>
+      <li><strong>AI&amp;ML and IT department intervention</strong> — These departments show the highest risk concentration. Curriculum review, lab upgrades, and additional tutorial sessions are recommended.</li>
+      <li><strong>Peer mentoring program</strong> — Match the 116 low-risk students as academic mentors with medium/high-risk students in the same department.</li>
+      <li><strong>Immediate counseling for high-risk students</strong> — 23 students predicted as High Risk in Semester 6 need one-on-one academic counseling with parents/guardians before the next semester begins.</li>
+      <li><strong>Study the success of STU025, STU137, STU158, STU196</strong> — These 4 students achieved CGPA 10.0 consistently. Their study habits and practices should be documented as case studies.</li>
+    </ul>
+  </div>
+</div>
+
+<div style="text-align:center;padding:20px;font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;margin-top:24px">
+  Made with IBM Bob &nbsp;|&nbsp; Student Performance &amp; Academic Risk Analytics Dashboard &nbsp;|&nbsp; 200 Students · 3 Years · 600 Records
+</div>
+
+<script>
+// ─── Tab Navigation ───────────────────────────────────────────────────────────
+function show(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─── Canvas Chart Helpers ─────────────────────────────────────────────────────
+function getCtx(id) {
+  const c = document.getElementById(id);
+  if (!c) return null;
+  c.width = c.parentElement.clientWidth || 400;
+  c.height = c.getAttribute('height') || 260;
+  return c.getContext('2d');
+}
+
+// ─── CHART 1: Risk Donut ──────────────────────────────────────────────────────
+function drawDonut(canvasId, data, colors, labels) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  canvas.width = canvas.parentElement.clientWidth || 300;
+  canvas.height = 260;
+  const ctx = canvas.getContext('2d');
+  const total = data.reduce((a,b)=>a+b,0);
+  const cx = canvas.width/2, cy = 110, r = 80, iR = 50;
+  let start = -Math.PI/2;
+  data.forEach((val,i) => {
+    const ang = (val/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,start+ang);
+    ctx.closePath();
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+    start += ang;
+  });
+  ctx.beginPath();
+  ctx.arc(cx,cy,iR,0,Math.PI*2);
+  ctx.fillStyle='#fff';
+  ctx.fill();
+  ctx.fillStyle='#1f2328';
+  ctx.font='bold 20px system-ui';
+  ctx.textAlign='center';
+  ctx.fillText('200',cx,cy+5);
+  ctx.font='11px system-ui';
+  ctx.fillStyle='#57606a';
+  ctx.fillText('Students',cx,cy+20);
+  // legend
+  const lx = 20;
+  data.forEach((val,i) => {
+    const ly = 220 + i*0;
+    const pct = Math.round(val/total*1000)/10;
+  });
+  const legY = 220;
+  labels.forEach((lbl,i) => {
+    const lx2 = 20 + i * Math.floor((canvas.width-40)/labels.length);
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(lx2,legY,10,10);
+    ctx.fillStyle='#374151';
+    ctx.font='10px system-ui';
+    ctx.textAlign='left';
+    ctx.fillText(`${lbl} ${data[i]}`,lx2+13,legY+9);
+  });
+}
+
+// ─── CHART 2: Line Chart ──────────────────────────────────────────────────────
+function drawLine(canvasId, labels, datasets) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  canvas.width = canvas.parentElement.clientWidth || 300;
+  canvas.height = 260;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {l:50,r:20,t:30,b:50};
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+  ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=1;
+  for(let g=0;g<=4;g++){
+    const gy = pad.t + cH - g/4*cH;
+    ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke();
+  }
+  labels.forEach((lbl,i) => {
+    const x = pad.l + (i/(labels.length-1))*cW;
+    ctx.fillStyle='#9ca3af'; ctx.font='10px system-ui'; ctx.textAlign='center';
+    ctx.fillText(lbl,x,H-pad.b+16);
+  });
+  datasets.forEach(ds => {
+    const max = ds.max||10, min = ds.min||0;
+    ctx.strokeStyle = ds.color; ctx.lineWidth=2.5;
+    if (ds.dashed) ctx.setLineDash([5,3]); else ctx.setLineDash([]);
+    ctx.beginPath();
+    ds.data.forEach((val,i) => {
+      const x = pad.l + (i/(ds.data.length-1))*cW;
+      const y = pad.t + cH - ((val-min)/(max-min))*cH;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ds.data.forEach((val,i) => {
+      const x = pad.l + (i/(ds.data.length-1))*cW;
+      const y = pad.t + cH - ((val-min)/(max-min))*cH;
+      ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle=ds.color; ctx.fill();
+      ctx.fillStyle=ds.color; ctx.font='bold 9px system-ui'; ctx.textAlign='center';
+      ctx.fillText(val.toFixed(2),x,y-8);
+    });
+  });
+  // legend
+  datasets.forEach((ds,i) => {
+    const lx = pad.l + i*120;
+    ctx.strokeStyle=ds.color; ctx.lineWidth=2;
+    if(ds.dashed) ctx.setLineDash([5,3]); else ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(lx,H-10); ctx.lineTo(lx+20,H-10); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#374151'; ctx.font='10px system-ui'; ctx.textAlign='left';
+    ctx.fillText(ds.label,lx+24,H-6);
+  });
+}
+
+// ─── CHART 3: Bar Chart ───────────────────────────────────────────────────────
+function drawBar(canvasId, labels, data, colors, title) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  canvas.width = canvas.parentElement.clientWidth || 300;
+  canvas.height = 260;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {l:40,r:10,t:20,b:50};
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+  const max = Math.max(...data)*1.15;
+  const bW = cW / labels.length * 0.6;
+  const gap = cW / labels.length;
+  ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=1;
+  for(let g=0;g<=4;g++){
+    const gy = pad.t + cH - g/4*cH;
+    ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke();
+    ctx.fillStyle='#9ca3af'; ctx.font='9px system-ui'; ctx.textAlign='right';
+    ctx.fillText(Math.round(max/4*g),pad.l-4,gy+3);
+  }
+  data.forEach((val,i) => {
+    const x = pad.l + gap*i + gap*0.2;
+    const bH = (val/max)*cH;
+    const y = pad.t + cH - bH;
+    const cl = Array.isArray(colors)?colors[i]:colors;
+    ctx.fillStyle=cl;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x,y,bW,bH,3) : ctx.rect(x,y,bW,bH);
+    ctx.fill();
+    ctx.fillStyle=cl; ctx.font='bold 10px system-ui'; ctx.textAlign='center';
+    ctx.fillText(val,x+bW/2,y-4);
+    ctx.fillStyle='#57606a'; ctx.font='9px system-ui';
+    ctx.fillText(labels[i],x+bW/2,H-pad.b+14);
+  });
+}
+
+// ─── CHART 4: Stacked Bar ─────────────────────────────────────────────────────
+function drawStacked(canvasId, labels, datasets) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  canvas.width = canvas.parentElement.clientWidth || 300;
+  canvas.height = 260;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {l:40,r:10,t:20,b:60};
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+  const totals = labels.map((_,i)=>datasets.reduce((s,d)=>s+d.data[i],0));
+  const max = Math.max(...totals)*1.1;
+  const bW = cW/labels.length*0.6, gap = cW/labels.length;
+  ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=1;
+  for(let g=0;g<=4;g++){
+    const gy=pad.t+cH-g/4*cH;
+    ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke();
+    ctx.fillStyle='#9ca3af'; ctx.font='9px system-ui'; ctx.textAlign='right';
+    ctx.fillText(Math.round(max/4*g),pad.l-4,gy+3);
+  }
+  labels.forEach((_,i)=>{
+    let yBottom = pad.t+cH;
+    datasets.forEach(ds=>{
+      const bH=(ds.data[i]/max)*cH;
+      const x=pad.l+gap*i+gap*0.2;
+      ctx.fillStyle=ds.color;
+      ctx.fillRect(x,yBottom-bH,bW,bH);
+      yBottom-=bH;
+    });
+    ctx.fillStyle='#57606a'; ctx.font='10px system-ui'; ctx.textAlign='center';
+    ctx.fillText(labels[i],pad.l+gap*i+gap*0.2+bW/2,H-pad.b+14);
+  });
+  // legend
+  datasets.forEach((ds,i)=>{
+    const lx=pad.l+i*90;
+    ctx.fillStyle=ds.color; ctx.fillRect(lx,H-18,10,10);
+    ctx.fillStyle='#374151'; ctx.font='10px system-ui'; ctx.textAlign='left';
+    ctx.fillText(ds.label,lx+13,H-9);
+  });
+}
+
+// ─── CHART 5: Scatter ────────────────────────────────────────────────────────
+function drawScatter(canvasId, points) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  canvas.width = canvas.parentElement.clientWidth || 700;
+  canvas.height = 300;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {l:50,r:20,t:20,b:50};
+  const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=1;
+  for(let g=0;g<=5;g++){
+    const gy=pad.t+cH-g/5*cH;
+    ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke();
+    ctx.fillStyle='#9ca3af'; ctx.font='9px system-ui'; ctx.textAlign='right';
+    ctx.fillText(g*2,pad.l-4,gy+3);
+  }
+  for(let g=0;g<=6;g++){
+    const gx=pad.l+g/6*cW;
+    ctx.beginPath(); ctx.moveTo(gx,pad.t); ctx.lineTo(gx,pad.t+cH); ctx.stroke();
+    ctx.fillStyle='#9ca3af'; ctx.font='9px system-ui'; ctx.textAlign='center';
+    ctx.fillText(40+g*10,gx,pad.t+cH+16);
+  }
+  const riskColors = {Low:'#16a34a',Medium:'#d97706',High:'#dc2626'};
+  points.forEach(p=>{
+    const x = pad.l + ((p.attend-40)/60)*cW;
+    const y = pad.t + cH - (p.cgpa/10)*cH;
+    ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2);
+    ctx.fillStyle = riskColors[p.risk]||'#9ca3af';
+    ctx.globalAlpha=0.65; ctx.fill(); ctx.globalAlpha=1;
+  });
+  ctx.fillStyle='#57606a'; ctx.font='11px system-ui'; ctx.textAlign='center';
+  ctx.fillText('Attendance Percentage →',W/2,H-5);
+  ctx.save(); ctx.translate(14,H/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('CGPA →',0,0); ctx.restore();
+  ['Low','Medium','High'].forEach((r,i)=>{
+    const lx=pad.l+i*110;
+    ctx.beginPath(); ctx.arc(lx+5,H-25,5,0,Math.PI*2);
+    ctx.fillStyle=riskColors[r]; ctx.fill();
+    ctx.fillStyle='#374151'; ctx.font='11px system-ui'; ctx.textAlign='left';
+    ctx.fillText(r+' Risk',lx+13,H-21);
+  });
+}
+
+// ─── CHART 6: Horizontal Bar ─────────────────────────────────────────────────
+function drawHBar(canvasId, labels, data, colors, maxVal) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  canvas.width = canvas.parentElement.clientWidth || 300;
+  canvas.height = labels.length*26+30;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, padL=130, padR=70, bH=16, gap=10;
+  const barW = W-padL-padR;
+  labels.forEach((lbl,i)=>{
+    const y = 10+i*(bH+gap);
+    const val=data[i];
+    const bLen=(Math.abs(val)/maxVal)*barW*0.9;
+    const cl=Array.isArray(colors)?colors[i]:colors;
+    ctx.fillStyle=cl;
+    if(val<0){
+      ctx.fillRect(padL+barW/2-bLen,y,bLen,bH);
+    } else {
+      ctx.fillRect(padL,y,bLen,bH);
+    }
+    ctx.fillStyle='#374151'; ctx.font='10px system-ui'; ctx.textAlign='right';
+    ctx.fillText(lbl,padL-6,y+12);
+    ctx.fillStyle=cl; ctx.font='bold 10px system-ui'; ctx.textAlign='left';
+    ctx.fillText('r = '+(val>0?'+':'')+val,padL+bLen+6,y+12);
+  });
+}
+
+// ─── Heatmap table ─────────────────────────────────────────────────────────────
+function buildHeatmap() {
+  const feats = ['CGPA','Attendance','Assignment','Internal','Backlogs'];
+  const matrix = [
+    [1.00, 0.18, 0.85, 0.86,-0.43],
+    [0.18, 1.00, 0.09, 0.11,-0.19],
+    [0.85, 0.09, 1.00, 0.72,-0.38],
+    [0.86, 0.11, 0.72, 1.00,-0.40],
+    [-0.43,-0.19,-0.38,-0.40,1.00]
+  ];
+  const tbody = document.getElementById('heatmap-body');
+  if(!tbody) return;
+  matrix.forEach((row,ri)=>{
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.style.cssText='background:#f8fafc;text-align:right;padding:8px;font-size:11px';
+    th.textContent=feats[ri]; tr.appendChild(th);
+    row.forEach((val,ci)=>{
+      const td = document.createElement('td');
+      td.style.cssText='text-align:center;padding:10px;border-radius:4px;font-size:12px;font-weight:700';
+      let bg,fg;
+      if(val===1){bg='#1d4ed8';fg='white';}
+      else if(val>=0.7){bg='#1d4ed8';fg='white';}
+      else if(val>=0.4){bg='#93c5fd';fg='#1d4ed8';}
+      else if(val>0){bg='#dbeafe';fg='#374151';}
+      else if(val>=-0.2){bg='#fef3c7';fg='#92400e';}
+      else{bg='#fca5a5';fg='#b91c1c';}
+      td.style.background=bg; td.style.color=fg;
+      td.textContent=val.toFixed(2); tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+// ─── Top/Bottom 10 bar charts ────────────────────────────────────────────────
+function drawHBarChart(canvasId, labels, data, colors) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  canvas.width = canvas.parentElement.clientWidth || 300;
+  canvas.height = labels.length*28+20;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, padL=120, bH=18, gap=8;
+  const maxVal=Math.max(...data)*1.15;
+  const barArea=W-padL-50;
+  labels.forEach((lbl,i)=>{
+    const y=10+i*(bH+gap);
+    const bLen=(data[i]/maxVal)*barArea;
+    const cl=Array.isArray(colors)?colors[i%colors.length]:colors;
+    ctx.fillStyle=cl; ctx.beginPath();
+    ctx.roundRect?ctx.roundRect(padL,y,bLen,bH,2):ctx.rect(padL,y,bLen,bH);
+    ctx.fill();
+    ctx.fillStyle='#374151'; ctx.font='10px system-ui'; ctx.textAlign='right';
+    ctx.fillText(lbl,padL-6,y+13);
+    ctx.fillStyle=cl; ctx.font='bold 10px system-ui'; ctx.textAlign='left';
+    ctx.fillText(data[i].toFixed(2),padL+bLen+6,y+13);
+  });
+}
+
+// ─── STUDENT DATA ─────────────────────────────────────────────────────────────
+const STUDENTS = [
+  {id:"STU001",name:"Aarav Reddy",dept:"CSE",cgpa:5.09,attend:86.27,backlogs:2,assign:68.32,internal:16.13,actual:"Medium",predicted:"Medium",status:"Poor"},
+  {id:"STU002",name:"Aadhya Singh",dept:"AI&ML",cgpa:5.17,attend:67.02,backlogs:1,assign:62.65,internal:14.27,actual:"High",predicted:"Medium",status:"Poor"},
+  {id:"STU003",name:"Aakash Chowdary",dept:"ECE",cgpa:9.17,attend:79.83,backlogs:0,assign:80.45,internal:26.14,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU004",name:"Akhila Pillai",dept:"EEE",cgpa:7.12,attend:93.32,backlogs:0,assign:69.34,internal:21.59,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU005",name:"Ananya Shetty",dept:"IT",cgpa:5.78,attend:93.09,backlogs:1,assign:54.64,internal:23.42,actual:"Medium",predicted:"Low",status:"Average"},
+  {id:"STU006",name:"Arjun Bose",dept:"CSE",cgpa:5.72,attend:90.25,backlogs:1,assign:66.59,internal:17.94,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU007",name:"Bhavana Patil",dept:"AI&ML",cgpa:7.03,attend:86.4,backlogs:0,assign:57.82,internal:18.39,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU008",name:"Charan Naidu",dept:"ECE",cgpa:7.28,attend:96.24,backlogs:0,assign:74.69,internal:14.4,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU009",name:"Deepika Menon",dept:"EEE",cgpa:9.36,attend:92.09,backlogs:1,assign:85.09,internal:22.53,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU010",name:"Divya Chandra",dept:"IT",cgpa:8.21,attend:94.65,backlogs:0,assign:79.5,internal:24.1,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU011",name:"Ganesh Reddy",dept:"CSE",cgpa:6.45,attend:75.3,backlogs:1,assign:62.3,internal:18.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU012",name:"Harini Sharma",dept:"AI&ML",cgpa:7.89,attend:88.1,backlogs:0,assign:76.4,internal:22.8,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU013",name:"Ishaan Kumar",dept:"ECE",cgpa:5.44,attend:72.6,backlogs:1,assign:55.2,internal:16.9,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU014",name:"Jyothi Nair",dept:"EEE",cgpa:8.67,attend:91.4,backlogs:0,assign:82.3,internal:25.6,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU015",name:"Karthik Rajan",dept:"IT",cgpa:6.23,attend:80.5,backlogs:1,assign:60.1,internal:19.3,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU016",name:"Keerthana Mishra",dept:"CSE",cgpa:2.35,attend:75.61,backlogs:2,assign:32.4,internal:9.8,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU017",name:"Lavanya Pillai",dept:"AI&ML",cgpa:7.45,attend:85.7,backlogs:0,assign:72.3,internal:21.5,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU018",name:"Madhuri Desai",dept:"ECE",cgpa:9.72,attend:97.57,backlogs:0,assign:88.5,internal:28.3,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU019",name:"Naveen Singh",dept:"EEE",cgpa:5.89,attend:76.62,backlogs:1,assign:58.9,internal:17.4,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU020",name:"Manoj Kumar",dept:"IT",cgpa:4.97,attend:77.9,backlogs:1,assign:52.3,internal:15.6,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU021",name:"Pooja Reddy",dept:"CSE",cgpa:7.56,attend:87.5,backlogs:0,assign:74.2,internal:22.1,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU022",name:"Rahul Kapoor",dept:"AI&ML",cgpa:4.08,attend:86.74,backlogs:1,assign:48.3,internal:13.5,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU023",name:"Ravi Chandra",dept:"ECE",cgpa:6.9,attend:82.92,backlogs:0,assign:68.7,internal:20.4,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU024",name:"Sahana Bose",dept:"EEE",cgpa:7.1,attend:85.58,backlogs:0,assign:71.2,internal:21.8,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU025",name:"Pranav Kapoor",dept:"CSE",cgpa:10.0,attend:84.4,backlogs:0,assign:100,internal:30,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU026",name:"Preethi Rathore",dept:"AI&ML",cgpa:6.54,attend:86.95,backlogs:0,assign:65.4,internal:19.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU027",name:"Priya Verma",dept:"ECE",cgpa:7.49,attend:88.92,backlogs:0,assign:73.8,internal:22.4,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU028",name:"Raji Menon",dept:"EEE",cgpa:5.47,attend:84.63,backlogs:1,assign:56.9,internal:16.3,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU029",name:"Ramya Shah",dept:"EEE",cgpa:2.75,attend:77.01,backlogs:1,assign:35.6,internal:10.2,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU030",name:"Rohini Saxena",dept:"IT",cgpa:6.73,attend:76.43,backlogs:0,assign:67.3,internal:20.1,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU031",name:"Sandeep Naidu",dept:"CSE",cgpa:7.3,attend:88.03,backlogs:0,assign:72.5,internal:21.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU032",name:"Sanjana Kumar",dept:"AI&ML",cgpa:5.5,attend:69.12,backlogs:1,assign:57.4,internal:16.8,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU033",name:"Santosh Rao",dept:"ECE",cgpa:8.45,attend:80.5,backlogs:0,assign:81.2,internal:24.6,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU034",name:"Sathish Pillai",dept:"EEE",cgpa:4.84,attend:72.24,backlogs:1,assign:51.3,internal:14.9,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU035",name:"Savitha Chowdary",dept:"IT",cgpa:7.76,attend:82.6,backlogs:0,assign:75.8,internal:23.4,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU036",name:"Sowmya Bhat",dept:"CSE",cgpa:6.17,attend:83.71,backlogs:0,assign:63.2,internal:18.9,actual:"Medium",predicted:"Low",status:"Average"},
+  {id:"STU037",name:"Sowmya Saxena",dept:"AI&ML",cgpa:2.81,attend:96.62,backlogs:1,assign:36.8,internal:10.5,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU038",name:"Srikanth Reddy",dept:"ECE",cgpa:8.92,attend:97.08,backlogs:0,assign:85.6,internal:27.1,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU039",name:"Sriram Jain",dept:"EEE",cgpa:6.55,attend:62.36,backlogs:0,assign:67.8,internal:19.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU040",name:"Suresh Nair",dept:"IT",cgpa:7.33,attend:83.38,backlogs:0,assign:73.1,internal:22.0,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU041",name:"Swati Sharma",dept:"CSE",cgpa:5.2,attend:75.22,backlogs:1,assign:54.1,internal:15.7,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU042",name:"Tejaswi Rao",dept:"AI&ML",cgpa:9.08,attend:81.97,backlogs:0,assign:86.4,internal:27.4,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU043",name:"Usha Pillai",dept:"ECE",cgpa:7.14,attend:94.73,backlogs:0,assign:70.9,internal:21.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU044",name:"Varun Desai",dept:"EEE",cgpa:5.84,attend:78.15,backlogs:1,assign:59.3,internal:17.6,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU045",name:"Veda Chandra",dept:"IT",cgpa:8.15,attend:86.04,backlogs:0,assign:79.2,internal:24.4,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU046",name:"Aditya Singh",dept:"CSE",cgpa:3.11,attend:91.08,backlogs:1,assign:40.5,internal:11.2,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU047",name:"Akshay Kumar",dept:"AI&ML",cgpa:6.16,attend:73.79,backlogs:0,assign:63.5,internal:18.4,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU048",name:"Amrutha Reddy",dept:"ECE",cgpa:7.69,attend:87.14,backlogs:0,assign:75.3,internal:23.1,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU049",name:"Aparna Singh",dept:"EEE",cgpa:8.14,attend:72.88,backlogs:0,assign:79.5,internal:24.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU050",name:"Arun Sharma",dept:"IT",cgpa:5.89,attend:77.18,backlogs:0,assign:60.2,internal:17.8,actual:"Low",predicted:"Low",status:"Average"},
+  {id:"STU051",name:"Ashok Rao",dept:"CSE",cgpa:6.99,attend:84.37,backlogs:0,assign:69.8,internal:21.0,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU052",name:"Bharat Pillai",dept:"AI&ML",cgpa:5.83,attend:49.71,backlogs:1,assign:60.1,internal:17.3,actual:"High",predicted:"High",status:"Average"},
+  {id:"STU053",name:"Chitra Kumar",dept:"ECE",cgpa:7.59,attend:85.77,backlogs:0,assign:74.8,internal:22.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU054",name:"Deeksha Nair",dept:"EEE",cgpa:4.07,attend:88.03,backlogs:1,assign:48.6,internal:13.8,actual:"Medium",predicted:"Medium",status:"Poor"},
+  {id:"STU055",name:"Ananya Khan",dept:"IT",cgpa:6.63,attend:67.3,backlogs:0,assign:67.0,internal:20.0,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU056",name:"Deepak Menon",dept:"CSE",cgpa:7.52,attend:87.9,backlogs:0,assign:73.4,internal:22.6,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU057",name:"Divya Pillai",dept:"AI&ML",cgpa:9.12,attend:72.46,backlogs:0,assign:87.3,internal:27.7,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU058",name:"Ganesh Nair",dept:"ECE",cgpa:5.35,attend:65.41,backlogs:1,assign:55.8,internal:16.1,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU059",name:"Geeta Reddy",dept:"EEE",cgpa:8.6,attend:61.77,backlogs:0,assign:82.1,internal:25.8,actual:"Medium",predicted:"Low",status:"Excellent"},
+  {id:"STU060",name:"Gokul Rao",dept:"IT",cgpa:7.12,attend:80.7,backlogs:0,assign:70.5,internal:21.4,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU061",name:"Harish Chandra",dept:"CSE",cgpa:6.73,attend:79.63,backlogs:0,assign:67.9,internal:20.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU062",name:"Hemant Pillai",dept:"AI&ML",cgpa:4.94,attend:75.05,backlogs:1,assign:52.1,internal:14.8,actual:"High",predicted:"Medium",status:"Average"},
+  {id:"STU063",name:"Hema Sharma",dept:"ECE",cgpa:7.27,attend:76.24,backlogs:0,assign:71.9,internal:21.8,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU064",name:"Indira Singh",dept:"EEE",cgpa:6.25,attend:80.35,backlogs:0,assign:63.8,internal:18.8,actual:"Low",predicted:"Low",status:"Average"},
+  {id:"STU065",name:"Jagadesh Kumar",dept:"IT",cgpa:7.63,attend:91.38,backlogs:0,assign:75.1,internal:22.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU066",name:"Janaki Reddy",dept:"CSE",cgpa:5.61,attend:88.24,backlogs:1,assign:57.3,internal:16.9,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU067",name:"Kiran Nair",dept:"AI&ML",cgpa:5.97,attend:88.62,backlogs:1,assign:61.2,internal:17.9,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU068",name:"Lavanya Rathore",dept:"ECE",cgpa:5.95,attend:77.86,backlogs:0,assign:61.5,internal:17.9,actual:"Medium",predicted:"Low",status:"Average"},
+  {id:"STU069",name:"Madhavi Desai",dept:"EEE",cgpa:8.18,attend:81.16,backlogs:0,assign:79.7,internal:24.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU070",name:"Mahesh Pillai",dept:"IT",cgpa:7.85,attend:77.86,backlogs:0,assign:76.4,internal:23.6,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU071",name:"Meghana Singh",dept:"CSE",cgpa:3.24,attend:76.48,backlogs:2,assign:41.8,internal:11.5,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU072",name:"Naveen Chowdary",dept:"AI&ML",cgpa:7.84,attend:78.24,backlogs:0,assign:76.2,internal:23.5,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU073",name:"Nikhil Pillai",dept:"ECE",cgpa:2.23,attend:95.06,backlogs:2,assign:34.2,internal:9.1,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU074",name:"Pallavi Shetty",dept:"EEE",cgpa:7.29,attend:71.9,backlogs:0,assign:72.1,internal:21.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU075",name:"Pavan Sharma",dept:"IT",cgpa:8.97,attend:82.27,backlogs:0,assign:85.9,internal:27.0,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU076",name:"Praveen Patil",dept:"CSE",cgpa:3.38,attend:74.19,backlogs:1,assign:42.5,internal:11.4,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU077",name:"Priya Naidu",dept:"AI&ML",cgpa:5.84,attend:84.91,backlogs:1,assign:59.6,internal:17.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU078",name:"Rahul Menon",dept:"ECE",cgpa:8.17,attend:91.08,backlogs:0,assign:79.6,internal:24.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU079",name:"Ramesh Reddy",dept:"EEE",cgpa:6.73,attend:62.81,backlogs:0,assign:68.1,internal:20.2,actual:"Medium",predicted:"Medium",status:"Good"},
+  {id:"STU080",name:"Ranjitha Nair",dept:"IT",cgpa:7.74,attend:77.89,backlogs:0,assign:75.7,internal:23.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU081",name:"Rohit Reddy",dept:"CSE",cgpa:9.68,attend:95.46,backlogs:0,assign:92.4,internal:29.0,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU082",name:"Sai Kumar",dept:"AI&ML",cgpa:6.42,attend:100,backlogs:0,assign:65.1,internal:19.3,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU083",name:"Sailaja Pillai",dept:"ECE",cgpa:7.41,attend:62.66,backlogs:0,assign:73.4,internal:22.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU084",name:"Santhi Sharma",dept:"EEE",cgpa:8.26,attend:74.92,backlogs:0,assign:80.3,internal:24.8,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU085",name:"Sathyam Reddy",dept:"IT",cgpa:7.58,attend:80.97,backlogs:0,assign:74.9,internal:22.8,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU086",name:"Sirisha Pillai",dept:"CSE",cgpa:4.89,attend:96.66,backlogs:1,assign:52.3,internal:14.7,actual:"High",predicted:"Medium",status:"Average"},
+  {id:"STU087",name:"Sowmya Agarwal",dept:"AI&ML",cgpa:3.64,attend:77.9,backlogs:1,assign:44.1,internal:12.3,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU088",name:"Srikanth Sharma",dept:"ECE",cgpa:8.77,attend:71.9,backlogs:0,assign:84.2,internal:26.3,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU089",name:"Srilakshmi Nair",dept:"EEE",cgpa:6.34,attend:84.12,backlogs:1,assign:64.8,internal:19.0,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU090",name:"Srinivas Kumar",dept:"IT",cgpa:8.66,attend:83.74,backlogs:0,assign:83.1,internal:26.0,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU091",name:"Subhash Reddy",dept:"CSE",cgpa:7.02,attend:79.31,backlogs:0,assign:70.3,internal:21.1,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU092",name:"Suhasini Pillai",dept:"AI&ML",cgpa:5.67,attend:99.02,backlogs:1,assign:58.1,internal:17.0,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU093",name:"Sukanya Sharma",dept:"ECE",cgpa:9.34,attend:71.31,backlogs:0,assign:89.4,internal:28.0,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU094",name:"Yashwanth Kapoor",dept:"EEE",cgpa:3.45,attend:58.45,backlogs:2,assign:43.2,internal:11.6,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU095",name:"Abhinav Sahu",dept:"IT",cgpa:2.56,attend:90.54,backlogs:1,assign:34.8,internal:9.4,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU096",name:"Preethi Sharma",dept:"CSE",cgpa:7.64,attend:75.16,backlogs:0,assign:75.2,internal:22.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU097",name:"Deepa Reddy",dept:"AI&ML",cgpa:7.79,attend:73.65,backlogs:1,assign:76.1,internal:23.4,actual:"Medium",predicted:"Low",status:"Good"},
+  {id:"STU098",name:"Raju Pillai",dept:"ECE",cgpa:9.66,attend:100,backlogs:0,assign:92.1,internal:29.0,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU099",name:"Preethi Nair",dept:"EEE",cgpa:9.73,attend:82.6,backlogs:0,assign:92.8,internal:29.2,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU100",name:"Anusha Kashyap",dept:"IT",cgpa:2.32,attend:69.25,backlogs:4,assign:33.1,internal:8.7,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU101",name:"Aarav Patil",dept:"CSE",cgpa:3.16,attend:84.79,backlogs:1,assign:41.3,internal:11.2,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU102",name:"Aadhya Naidu",dept:"AI&ML",cgpa:9.5,attend:100,backlogs:0,assign:90.5,internal:28.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU103",name:"Aakash Menon",dept:"ECE",cgpa:2.83,attend:55.7,backlogs:1,assign:36.5,internal:10.0,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU104",name:"Preethi Reddy",dept:"EEE",cgpa:9.98,attend:81.16,backlogs:0,assign:95.2,internal:29.9,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU105",name:"Ravi Sharma",dept:"IT",cgpa:5.62,attend:100,backlogs:1,assign:57.9,internal:16.9,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU106",name:"Ajith Kumar",dept:"CSE",cgpa:6.08,attend:96.48,backlogs:0,assign:62.5,internal:18.3,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU107",name:"Akash Singh",dept:"AI&ML",cgpa:6.51,attend:93.45,backlogs:1,assign:66.3,internal:19.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU108",name:"Alka Pillai",dept:"ECE",cgpa:7.08,attend:88.96,backlogs:0,assign:70.4,internal:21.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU109",name:"Amith Nair",dept:"EEE",cgpa:6.72,attend:90.82,backlogs:0,assign:67.8,internal:20.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU110",name:"Anand Reddy",dept:"IT",cgpa:7.86,attend:88.67,backlogs:0,assign:76.5,internal:23.6,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU111",name:"Divya Chandra",dept:"CSE",cgpa:7.65,attend:96.83,backlogs:0,assign:75.4,internal:23.0,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU112",name:"Anitha Rao",dept:"AI&ML",cgpa:7.9,attend:80.58,backlogs:0,assign:77.1,internal:23.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU113",name:"Anjana Reddy",dept:"ECE",cgpa:8.51,attend:81.27,backlogs:0,assign:82.5,internal:25.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU114",name:"Anu Sharma",dept:"EEE",cgpa:5.53,attend:90.65,backlogs:1,assign:56.7,internal:16.6,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU115",name:"Anurag Pillai",dept:"IT",cgpa:4.31,attend:84.12,backlogs:2,assign:49.1,internal:13.0,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU116",name:"Aravind Nair",dept:"CSE",cgpa:8.89,attend:97.08,backlogs:0,assign:85.0,internal:26.7,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU117",name:"Archana Singh",dept:"AI&ML",cgpa:6.95,attend:96.04,backlogs:1,assign:69.6,internal:20.9,actual:"Medium",predicted:"Medium",status:"Good"},
+  {id:"STU118",name:"Arun Pillai",dept:"ECE",cgpa:7.17,attend:91.71,backlogs:0,assign:71.2,internal:21.5,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU119",name:"Arvind Sharma",dept:"EEE",cgpa:9.36,attend:84.91,backlogs:0,assign:89.8,internal:28.1,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU120",name:"Ashwini Reddy",dept:"IT",cgpa:7.76,attend:89.43,backlogs:0,assign:75.9,internal:23.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU121",name:"Atharva Kumar",dept:"CSE",cgpa:8.21,attend:94.65,backlogs:0,assign:79.5,internal:24.7,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU122",name:"Balaji Nair",dept:"AI&ML",cgpa:5.48,attend:68.35,backlogs:1,assign:56.4,internal:16.4,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU123",name:"Nikhil Shah",dept:"ECE",cgpa:4.68,attend:79.9,backlogs:1,assign:50.7,internal:14.0,actual:"High",predicted:"Medium",status:"Average"},
+  {id:"STU124",name:"Bhavana Singh",dept:"EEE",cgpa:8.45,attend:80.5,backlogs:0,assign:81.3,internal:25.4,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU125",name:"Chetan Reddy",dept:"IT",cgpa:5.2,attend:75.22,backlogs:1,assign:54.1,internal:15.6,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU126",name:"Chinmay Sharma",dept:"CSE",cgpa:7.25,attend:96.83,backlogs:0,assign:72.1,internal:21.8,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU127",name:"Priya Rao",dept:"AI&ML",cgpa:2.3,attend:46.52,backlogs:0,assign:33.8,internal:9.2,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU128",name:"Chitra Pillai",dept:"ECE",cgpa:6.23,attend:92.0,backlogs:1,assign:63.6,internal:18.7,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU129",name:"Daya Nair",dept:"EEE",cgpa:3.99,attend:91.08,backlogs:1,assign:47.9,internal:12.0,actual:"Medium",predicted:"Medium",status:"Poor"},
+  {id:"STU130",name:"Deepak Reddy",dept:"IT",cgpa:8.33,attend:64.17,backlogs:0,assign:80.2,internal:25.0,actual:"Medium",predicted:"Low",status:"Excellent"},
+  {id:"STU131",name:"Deepika Sharma",dept:"CSE",cgpa:6.75,attend:63.38,backlogs:0,assign:68.1,internal:20.3,actual:"Medium",predicted:"Medium",status:"Good"},
+  {id:"STU132",name:"Dheeraj Pillai",dept:"AI&ML",cgpa:5.83,attend:49.71,backlogs:1,assign:59.9,internal:17.5,actual:"High",predicted:"High",status:"Average"},
+  {id:"STU133",name:"Disha Nair",dept:"ECE",cgpa:3.05,attend:80.28,backlogs:1,assign:40.3,internal:11.1,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU134",name:"Dinesh Reddy",dept:"EEE",cgpa:9.72,attend:97.57,backlogs:0,assign:92.9,internal:29.2,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU135",name:"Disha Sharma",dept:"IT",cgpa:7.56,attend:97.57,backlogs:0,assign:74.6,internal:22.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU136",name:"Sneha Jain",dept:"CSE",cgpa:9.61,attend:96.48,backlogs:0,assign:91.8,internal:28.8,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU137",name:"Sowmya Rathore",dept:"AI&ML",cgpa:10.0,attend:97.06,backlogs:0,assign:100,internal:30,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU138",name:"Faiz Ahmad",dept:"ECE",cgpa:8.63,attend:69.93,backlogs:0,assign:83.2,internal:25.9,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU139",name:"Feroz Khan",dept:"EEE",cgpa:7.73,attend:63.84,backlogs:0,assign:75.5,internal:23.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU140",name:"Fatima Nair",dept:"IT",cgpa:4.6,attend:97.22,backlogs:1,assign:50.1,internal:13.8,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU141",name:"Ganesh Pillai",dept:"CSE",cgpa:7.83,attend:85.78,backlogs:0,assign:76.5,internal:23.5,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU142",name:"Venkatesh Pillai",dept:"AI&ML",cgpa:4.14,attend:73.27,backlogs:1,assign:49.2,internal:12.4,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU143",name:"Girish Reddy",dept:"ECE",cgpa:2.99,attend:73.27,backlogs:1,assign:39.8,internal:10.7,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU144",name:"Yashwanth Bose",dept:"EEE",cgpa:9.9,attend:99.42,backlogs:0,assign:94.8,internal:29.7,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU145",name:"Gopal Sharma",dept:"IT",cgpa:7.77,attend:81.16,backlogs:0,assign:76.0,internal:23.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU146",name:"Aditya Naidu",dept:"CSE",cgpa:7.36,attend:85.64,backlogs:0,assign:73.2,internal:22.1,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU147",name:"Govind Pillai",dept:"AI&ML",cgpa:3.11,attend:91.08,backlogs:1,assign:40.8,internal:11.2,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU148",name:"Gowri Nair",dept:"ECE",cgpa:8.77,attend:88.67,backlogs:0,assign:84.3,internal:26.3,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU149",name:"Gurudev Reddy",dept:"EEE",cgpa:6.98,attend:85.78,backlogs:0,assign:70.1,internal:20.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU150",name:"Hari Sharma",dept:"IT",cgpa:7.3,attend:88.92,backlogs:0,assign:72.8,internal:21.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU151",name:"Harish Pillai",dept:"CSE",cgpa:6.18,attend:86.81,backlogs:1,assign:63.0,internal:18.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU152",name:"Aadhya Rao",dept:"AI&ML",cgpa:3.11,attend:73.75,backlogs:1,assign:40.5,internal:11.2,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU153",name:"Hemant Nair",dept:"ECE",cgpa:7.1,attend:85.58,backlogs:0,assign:70.6,internal:21.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU154",name:"Hima Reddy",dept:"EEE",cgpa:6.54,attend:86.95,backlogs:0,assign:66.0,internal:19.6,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU155",name:"Ananya Prasad",dept:"IT",cgpa:7.73,attend:63.84,backlogs:0,assign:75.4,internal:23.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU156",name:"Indra Sharma",dept:"CSE",cgpa:8.97,attend:82.27,backlogs:0,assign:85.8,internal:26.9,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU157",name:"Jagan Pillai",dept:"AI&ML",cgpa:5.5,attend:69.12,backlogs:1,assign:56.5,internal:16.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU158",name:"Charan Sharma",dept:"ECE",cgpa:10.0,attend:99.42,backlogs:0,assign:100,internal:30,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU159",name:"Jhansi Nair",dept:"EEE",cgpa:6.73,attend:72.46,backlogs:0,assign:68.2,internal:20.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU160",name:"Dhanush Yadav",dept:"IT",cgpa:2.12,attend:78.39,backlogs:1,assign:33.4,internal:9.2,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU161",name:"Jyothy Reddy",dept:"CSE",cgpa:7.31,attend:85.64,backlogs:0,assign:72.9,internal:21.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU162",name:"Kailash Sharma",dept:"AI&ML",cgpa:5.84,attend:75.22,backlogs:1,assign:59.7,internal:17.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU163",name:"Kalyan Pillai",dept:"ECE",cgpa:7.64,attend:75.16,backlogs:0,assign:75.1,internal:22.9,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU164",name:"Kamala Nair",dept:"EEE",cgpa:9.85,attend:95.46,backlogs:0,assign:94.2,internal:29.6,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU165",name:"Kannan Reddy",dept:"IT",cgpa:5.97,attend:88.62,backlogs:1,assign:61.3,internal:17.9,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU166",name:"Keerthana Chowdary",dept:"CSE",cgpa:4.4,attend:84.37,backlogs:1,assign:49.5,internal:13.2,actual:"High",predicted:"Medium",status:"Average"},
+  {id:"STU167",name:"Kiran Sharma",dept:"AI&ML",cgpa:8.63,attend:69.93,backlogs:0,assign:83.0,internal:25.9,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU168",name:"Kishor Pillai",dept:"ECE",cgpa:6.17,attend:83.71,backlogs:0,assign:63.0,internal:18.5,actual:"Low",predicted:"Low",status:"Average"},
+  {id:"STU169",name:"Komal Nair",dept:"EEE",cgpa:5.89,attend:76.62,backlogs:1,assign:60.3,internal:17.7,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU170",name:"Kranti Reddy",dept:"IT",cgpa:7.17,attend:91.71,backlogs:0,assign:71.4,internal:21.5,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU171",name:"Krishnamurthy Sharma",dept:"CSE",cgpa:9.08,attend:81.97,backlogs:0,assign:86.8,internal:27.2,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU172",name:"Lakshmi Pillai",dept:"AI&ML",cgpa:2.49,attend:79.9,backlogs:2,assign:34.1,internal:8.9,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU173",name:"Lalitha Nair",dept:"ECE",cgpa:6.9,attend:82.92,backlogs:0,assign:69.1,internal:20.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU174",name:"Latha Reddy",dept:"EEE",cgpa:7.56,attend:87.5,backlogs:0,assign:74.4,internal:22.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU175",name:"Lavanya Rao",dept:"IT",cgpa:8.14,attend:72.88,backlogs:0,assign:79.3,internal:24.4,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU176",name:"Leela Sharma",dept:"CSE",cgpa:5.84,attend:78.15,backlogs:1,assign:59.5,internal:17.5,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU177",name:"Lokesh Pillai",dept:"AI&ML",cgpa:7.69,attend:87.14,backlogs:0,assign:75.2,internal:23.1,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU178",name:"Madhan Nair",dept:"ECE",cgpa:4.94,attend:75.05,backlogs:1,assign:52.8,internal:14.8,actual:"High",predicted:"Medium",status:"Average"},
+  {id:"STU179",name:"Ramya Mishra",dept:"EEE",cgpa:2.97,attend:62.63,backlogs:0,assign:37.3,internal:9.8,actual:"High",predicted:"High",status:"Poor"},
+  {id:"STU180",name:"Madhu Reddy",dept:"IT",cgpa:6.59,attend:62.81,backlogs:0,assign:67.1,internal:19.8,actual:"Medium",predicted:"Medium",status:"Good"},
+  {id:"STU181",name:"Madhumita Sharma",dept:"CSE",cgpa:8.15,attend:86.04,backlogs:0,assign:79.3,internal:24.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU182",name:"Mahendra Pillai",dept:"AI&ML",cgpa:6.25,attend:80.35,backlogs:0,assign:63.7,internal:18.8,actual:"Low",predicted:"Low",status:"Average"},
+  {id:"STU183",name:"Manjula Nair",dept:"ECE",cgpa:7.86,attend:88.67,backlogs:0,assign:76.4,internal:23.6,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU184",name:"Manohar Reddy",dept:"EEE",cgpa:5.47,attend:84.63,backlogs:1,assign:56.8,internal:16.4,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU185",name:"Meena Sharma",dept:"IT",cgpa:7.76,attend:82.18,backlogs:0,assign:75.8,internal:23.3,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU186",name:"Sneha Bhat",dept:"CSE",cgpa:9.91,attend:96.66,backlogs:0,assign:94.7,internal:29.7,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU187",name:"Mithun Pillai",dept:"AI&ML",cgpa:6.72,attend:90.82,backlogs:0,assign:67.9,internal:20.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU188",name:"Mohit Nair",dept:"ECE",cgpa:9.17,attend:79.83,backlogs:0,assign:88.0,internal:27.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU189",name:"Sushma Sahu",dept:"EEE",cgpa:9.84,attend:100,backlogs:0,assign:94.2,internal:29.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU190",name:"Murali Reddy",dept:"IT",cgpa:6.73,attend:72.46,backlogs:0,assign:68.0,internal:20.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU191",name:"Nagesh Sharma",dept:"CSE",cgpa:5.2,attend:75.22,backlogs:1,assign:54.0,internal:15.6,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU192",name:"Nalini Pillai",dept:"AI&ML",cgpa:7.27,attend:76.24,backlogs:0,assign:72.0,internal:21.8,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU193",name:"Nandini Nair",dept:"ECE",cgpa:7.9,attend:80.58,backlogs:0,assign:77.1,internal:23.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU194",name:"Narayana Reddy",dept:"EEE",cgpa:8.51,attend:81.27,backlogs:0,assign:82.3,internal:25.5,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU195",name:"Naveen Sharma",dept:"IT",cgpa:6.42,attend:100,backlogs:0,assign:65.0,internal:19.3,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU196",name:"Aditya Rao",dept:"CSE",cgpa:10.0,attend:78.24,backlogs:0,assign:100,internal:30,actual:"Low",predicted:"Low",status:"Excellent"},
+  {id:"STU197",name:"Neelaveni Pillai",dept:"AI&ML",cgpa:5.67,attend:99.02,backlogs:1,assign:58.0,internal:17.0,actual:"Medium",predicted:"Medium",status:"Average"},
+  {id:"STU198",name:"Neeraj Nair",dept:"ECE",cgpa:7.56,attend:87.5,backlogs:0,assign:74.5,internal:22.7,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU199",name:"Neeta Reddy",dept:"EEE",cgpa:6.73,attend:72.46,backlogs:0,assign:68.0,internal:20.2,actual:"Low",predicted:"Low",status:"Good"},
+  {id:"STU200",name:"Nikhil Sharma",dept:"IT",cgpa:4.07,attend:88.03,backlogs:1,assign:48.4,internal:12.9,actual:"High",predicted:"High",status:"Poor"}
+];
+
+// ─── Table Logic ─────────────────────────────────────────────────────────────
+let sortKey='id', sortDir=1;
+function sortTable(key) { sortDir = sortKey===key ? -sortDir:1; sortKey=key; renderTable(); }
+function filterTable() { renderTable(); }
+function renderTable() {
+  const dept = document.getElementById('f-dept').value;
+  const risk = document.getElementById('f-risk').value;
+  const search = document.getElementById('f-search').value.toLowerCase();
+  let filtered = STUDENTS.filter(s => {
+    if(dept && s.dept !== dept && s.dept.replace('&','&amp;') !== dept) return false;
+    if(risk && s.predicted !== risk) return false;
+    if(search && !s.name.toLowerCase().includes(search) && !s.id.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  filtered.sort((a,b)=>{
+    const av=a[sortKey]||'', bv=b[sortKey]||'';
+    return typeof av==='number' ? (av-bv)*sortDir : av.toString().localeCompare(bv.toString())*sortDir;
+  });
+  const tbody = document.getElementById('student-tbody');
+  tbody.innerHTML='';
+  filtered.forEach(s=>{
+    tbody.innerHTML+=`<tr>
+      <td style="font-family:monospace;font-size:11px">${s.id}</td>
+      <td>${s.name}</td>
+      <td><span style="font-size:11px;background:#f1f5f9;padding:2px 6px;border-radius:4px">${s.dept}</span></td>
+      <td><strong style="color:${s.cgpa>=8?'#1d4ed8':s.cgpa>=6?'#16a34a':s.cgpa>=4?'#d97706':'#dc2626'}">${s.cgpa}</strong></td>
+      <td>${s.attend}%</td>
+      <td style="color:${s.backlogs>=3?'#dc2626':s.backlogs>=1?'#d97706':'#16a34a'}">${s.backlogs}</td>
+      <td>${s.assign}</td>
+      <td>${s.internal}</td>
+      <td><span class="badge ${s.actual.toLowerCase()}">${s.actual}</span></td>
+      <td><span class="badge ${s.predicted.toLowerCase()}">${s.predicted}</span></td>
+      <td><span class="badge ${s.status.toLowerCase()}">${s.status}</span></td>
+    </tr>`;
+  });
+  document.getElementById('student-count').textContent = `Showing ${filtered.length} of ${STUDENTS.length} students`;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // Risk Donut
+  drawDonut('riskDonut',[116,53,31],['#16a34a','#d97706','#dc2626'],['Low','Medium','High']);
+  // Year Line
+  drawLine('yearLine',['2023-24','2024-25','2025-26'],[
+    {label:'Avg CGPA',data:[6.45,6.55,6.78],color:'#3b82d4',min:5,max:9},
+    {label:'Attend/10',data:[7.888,7.964,8.015],color:'#16a34a',dashed:true,min:5,max:9}
+  ]);
+  // Perf Bar
+  drawBar('perfBar',['Excellent\n≥8.0','Good\n6-8','Average\n4-6','Poor\n<4'],[151,222,161,66],['#1d4ed8','#16a34a','#d97706','#dc2626']);
+  // Dept Stacked
+  drawStacked('deptStacked',['AI&ML','CSE','ECE','EEE','IT'],[
+    {label:'Low Risk',data:[59,64,70,56,60],color:'#16a34a'},
+    {label:'Medium',data:[34,31,33,44,37],color:'#d97706'},
+    {label:'High',data:[27,25,17,20,23],color:'#dc2626'}
+  ]);
+  // Scatter
+  drawScatter('scatter', STUDENTS.map(s=>({attend:s.attend,cgpa:s.cgpa,risk:s.predicted})));
+  // Corr Bar
+  drawHBar('corrBar',['Internal Marks','Assignment Score','Backlogs','Attendance %'],[0.86,0.85,-0.43,0.18],['#3b82d4','#3b82d4','#dc2626','#16a34a'],1.0);
+  // Att Band
+  drawBar('attBand',['<65%','65-74%','75-84%','≥85%'],[5.85,6.34,6.79,6.80],['#d97706','#16a34a','#16a34a','#16a34a']);
+  // Top 10
+  drawHBarChart('top10',
+    ['Pranav Kapoor','Sowmya Rathore','Charan Sharma','Aditya Rao','Sneha Bhat','Yashwanth Bose','Sushma Sahu','Rohit Reddy','Sneha Jain','Aadhya Naidu'],
+    [10,10,10,10,9.91,9.9,9.84,9.68,9.61,9.5],'#3b82d4');
+  // Bot 10
+  drawHBarChart('bot10',
+    ['Anusha Kashyap','Priya Rao','Abhinav Sahu','Ramya Shah','Keerthana Mishra','Dhanush Yadav','Aakash Menon','Nikhil Pillai','Sowmya Saxena','Aditya Singh'],
+    [2.04,2.09,2.37,2.38,2.4,2.52,2.64,2.66,2.83,3.11],'#dc2626');
+  // Heatmap
+  buildHeatmap();
+  // Student table
+  renderTable();
+});
+</script>
+</body>
+</html>
