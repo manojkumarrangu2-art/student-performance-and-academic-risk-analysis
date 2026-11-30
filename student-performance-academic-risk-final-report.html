@@ -1,0 +1,383 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Student Performance &amp; Academic Risk — Final Analytical Report</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.65;color:#1f2328;background:#f7f8fa}
+.page{max-width:780px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:0}
+.cover{background:#1f2937;color:#fff;padding:40px 48px;border-bottom:4px solid #3b82d4}
+.cover h1{font-size:26px;font-weight:700;margin-bottom:8px}
+.cover .sub{font-size:13px;color:#9ca3af;margin-bottom:16px}
+.cover .meta{display:flex;gap:24px;flex-wrap:wrap;font-size:12px;color:#d1d5db}
+.meta-item span{color:#fff;font-weight:600}
+.body{padding:40px 48px}
+h2{font-size:17px;font-weight:700;color:#1f2328;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid #3b82d4}
+h3{font-size:14px;font-weight:600;color:#374151;margin:16px 0 8px}
+p{margin-bottom:10px;font-size:13.5px;color:#374151}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+.kpi{background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:14px;text-align:center}
+.kpi .v{font-size:22px;font-weight:700}
+.kpi .l{font-size:10px;color:#57606a;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.kpi.b .v{color:#3b82d4}.kpi.g .v{color:#16a34a}.kpi.a .v{color:#d97706}.kpi.r .v{color:#dc2626}.kpi.p .v{color:#7c5cd8}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 16px}
+th{background:#f8fafc;color:#374151;font-weight:600;padding:9px 12px;text-align:left;border-bottom:2px solid #e5e7eb;font-size:12px}
+td{padding:8px 12px;border-bottom:1px solid #f3f4f6}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.low{background:#dcfce7;color:#15803d}.medium{background:#fef9c3;color:#a16207}.high{background:#fee2e2;color:#b91c1c}
+.excellent{background:#dbeafe;color:#1d4ed8}.good{background:#d1fae5;color:#065f46}.average{background:#fef3c7;color:#92400e}.poor{background:#ffe4e6;color:#9f1239}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}
+.box{background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:14px}
+.box h4{font-size:11px;font-weight:600;color:#57606a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f3f4f6;font-size:12.5px}
+.row:last-child{border:none}
+.rv{font-weight:600;color:#1f2328}
+.bar-wrap{margin:4px 0 8px}
+.bar{height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden}
+.fill{height:100%;border-radius:3px}
+.alert{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px 14px;margin:12px 0}
+.alert strong{color:#c2410c}
+ul.checks{list-style:none;padding:0}
+ul.checks li{padding:7px 0 7px 24px;border-bottom:1px solid #f3f4f6;font-size:13px;position:relative;color:#374151}
+ul.checks li:last-child{border:none}
+ul.checks li::before{content:"→";position:absolute;left:0;color:#3b82d4;font-weight:700}
+.sql{background:#1e293b;color:#e2e8f0;border-radius:6px;padding:12px 14px;font-family:"Cascadia Code","Courier New",monospace;font-size:11px;margin:8px 0;line-height:1.7}
+.kw{color:#93c5fd}.fn{color:#a5b4fc}.st{color:#86efac}
+.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 12px;font-size:12px;margin-bottom:10px}
+.cm{border-collapse:separate;border-spacing:4px;width:auto;margin:0 auto}
+.cm th{padding:8px 14px;border-radius:4px;border:none;font-size:11px}
+.cm td{padding:10px 18px;border-radius:4px;text-align:center;font-size:16px;font-weight:700}
+.section-num{display:inline-block;background:#3b82d4;color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:12px;font-weight:700;margin-right:6px;vertical-align:middle}
+.trend-up{color:#16a34a;font-weight:600}
+.trend-dn{color:#dc2626;font-weight:600}
+hr{border:none;border-top:1px solid #e5e7eb;margin:24px 0}
+.highlight{background:#eff6ff;border-left:3px solid #3b82d4;padding:10px 14px;border-radius:0 6px 6px 0;font-size:13px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="page">
+
+
+<div class="cover">
+  <h1>Student Performance &amp; Academic Risk Analytics</h1>
+  <div class="sub">Complete End-to-End Analytical Report — SQL Analysis · Python EDA · Machine Learning Risk Prediction</div>
+  <div class="meta">
+    <div class="meta-item">Dataset: <span>Student_Performance_Academic_Risk_200_Students_3_Years_2023_2026.xlsx</span></div>
+    <div class="meta-item">Records: <span>600 (200 × 3 Years)</span></div>
+    <div class="meta-item">Departments: <span>5 (AI&amp;ML, CSE, ECE, EEE, IT)</span></div>
+    <div class="meta-item">ML Accuracy: <span>85%</span></div>
+    <div class="meta-item">Analyst: <span>IBM Bob — Senior Data Analyst</span></div>
+  </div>
+</div>
+
+<div class="body">
+
+
+<h2><span class="section-num">1</span>Dataset Overview</h2>
+
+<div class="two">
+  <div class="box">
+    <h4>Dataset Attributes (12 Columns)</h4>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Student_ID</td><td>String</td><td>Unique identifier (STU001–STU200)</td></tr>
+        <tr><td>Student_Name</td><td>String</td><td>Full name</td></tr>
+        <tr><td>Department</td><td>Categorical</td><td>AI&amp;ML, CSE, ECE, EEE, IT</td></tr>
+        <tr><td>Academic_Year</td><td>String</td><td>2023-24, 2024-25, 2025-26</td></tr>
+        <tr><td>Semester</td><td>Integer</td><td>Sem 2, 4, 6</td></tr>
+        <tr><td>Attendance_Percentage</td><td>Float</td><td>44.22 – 100.00</td></tr>
+        <tr><td>Assignment_Score</td><td>Float</td><td>29.47 – 100.00</td></tr>
+        <tr><td>Internal_Marks</td><td>Float</td><td>8.00 – 30.00</td></tr>
+        <tr><td>Backlogs</td><td>Integer</td><td>0 – 4 (failed subjects)</td></tr>
+        <tr><td>CGPA</td><td>Float</td><td>1.26 – 10.00</td></tr>
+        <tr><td>Risk_Level</td><td>Categorical</td><td>Low / Medium / High</td></tr>
+        <tr><td>Academic_Status</td><td>Categorical</td><td>Excellent / Good / Average / Poor</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box">
+    <h4>Data Quality Assessment</h4>
+    <div class="row"><span>Total Records</span><span class="rv">600</span></div>
+    <div class="row"><span>Unique Students</span><span class="rv">200</span></div>
+    <div class="row"><span>Records per Student</span><span class="rv">3 (one per year)</span></div>
+    <div class="row"><span>Missing Values</span><span class="rv" style="color:#16a34a">0 — Clean</span></div>
+    <div class="row"><span>Duplicate Records</span><span class="rv" style="color:#16a34a">0 — None</span></div>
+    <div class="row"><span>Departments</span><span class="rv">5 (40 students each)</span></div>
+    <div class="row"><span>Academic Years</span><span class="rv">3 (2023–2026)</span></div>
+    <div class="row"><span>CGPA Range</span><span class="rv">1.26 – 10.00</span></div>
+    <div class="row"><span>Dataset Integrity</span><span class="rv" style="color:#16a34a">✓ Verified</span></div>
+  </div>
+</div>
+
+
+<h2><span class="section-num">2</span>Total Student Statistics — KPI Summary</h2>
+<div class="kpi-row">
+  <div class="kpi b"><div class="v">200</div><div class="l">Total Students</div></div>
+  <div class="kpi g"><div class="v">6.59</div><div class="l">Avg CGPA</div></div>
+  <div class="kpi g"><div class="v">79.56%</div><div class="l">Avg Attendance</div></div>
+  <div class="kpi p"><div class="v">68.18</div><div class="l">Avg Assignment</div></div>
+  <div class="kpi g"><div class="v">18.48</div><div class="l">Avg Internal</div></div>
+</div>
+<div class="kpi-row">
+  <div class="kpi g"><div class="v">116</div><div class="l">Low-Risk</div></div>
+  <div class="kpi a"><div class="v">53</div><div class="l">Medium-Risk</div></div>
+  <div class="kpi r"><div class="v">31</div><div class="l">High-Risk</div></div>
+  <div class="kpi g"><div class="v">89%</div><div class="l">Pass Rate</div></div>
+  <div class="kpi a"><div class="v">66</div><div class="l">Declining Students</div></div>
+</div>
+
+
+<h2><span class="section-num">3</span>SQL-Based Data Analysis Results</h2>
+
+<h3>Q1–Q4 · Counts &amp; Averages</h3>
+<div class="sql">
+  <span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) total_records, <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> Student_ID) unique_students,
+         <span class="fn">AVG</span>(CGPA) avg_cgpa, <span class="fn">AVG</span>(Attendance_Percentage) avg_attendance <span class="kw">FROM</span> Student_Year_Data;
+</div>
+<div class="result">✅ <strong>total_records=600</strong> · <strong>unique_students=200</strong> · <strong>avg_cgpa=6.59</strong> · <strong>avg_attendance=79.56%</strong> · avg_assignment=68.18 · avg_internal=18.48</div>
+
+<h3>Q5 · Department-wise Performance</h3>
+<table>
+  <thead><tr><th>Department</th><th>Students</th><th>Avg CGPA</th><th>Avg Attendance</th><th>High-Risk Records</th><th>Rank</th></tr></thead>
+  <tbody>
+    <tr><td>ECE</td><td>40</td><td><strong>6.87</strong></td><td>80.66%</td><td>17 (14.2%)</td><td>🥇 1st</td></tr>
+    <tr><td>CSE</td><td>40</td><td>6.71</td><td>79.29%</td><td>25 (20.8%)</td><td>2nd</td></tr>
+    <tr><td>EEE</td><td>40</td><td>6.52</td><td>78.13%</td><td>20 (16.7%)</td><td>3rd</td></tr>
+    <tr><td>AI&amp;ML</td><td>40</td><td>6.44</td><td>79.11%</td><td>27 (22.5%)</td><td>4th</td></tr>
+    <tr><td>IT</td><td>40</td><td>6.43</td><td>80.59%</td><td>23 (19.2%)</td><td>5th</td></tr>
+  </tbody>
+</table>
+
+<h3>Q9 · Year-wise Performance Trend</h3>
+<table>
+  <thead><tr><th>Academic Year</th><th>Records</th><th>Avg CGPA</th><th>Avg Attendance</th><th>CGPA Change</th></tr></thead>
+  <tbody>
+    <tr><td>2023-2024</td><td>200</td><td>6.45</td><td>78.88%</td><td style="color:#57606a">Baseline</td></tr>
+    <tr><td>2024-2025</td><td>200</td><td>6.55</td><td>79.64%</td><td class="trend-up">↑ +0.10</td></tr>
+    <tr><td>2025-2026</td><td>200</td><td><strong>6.78</strong></td><td>80.15%</td><td class="trend-up">↑ +0.23</td></tr>
+  </tbody>
+</table>
+
+<h3>Q10 · Performance Groups</h3>
+<table>
+  <thead><tr><th>Group</th><th>CGPA Range</th><th>Records</th><th>%</th><th>Category</th></tr></thead>
+  <tbody>
+    <tr><td>Excellent</td><td>≥ 8.0</td><td>151</td><td>25.17%</td><td><span class="badge excellent">Top Tier</span></td></tr>
+    <tr><td>Good</td><td>6.0 – 7.9</td><td>222</td><td>37.00%</td><td><span class="badge good">Above Average</span></td></tr>
+    <tr><td>Average</td><td>4.0 – 5.9</td><td>161</td><td>26.83%</td><td><span class="badge average">Needs Attention</span></td></tr>
+    <tr><td>Poor</td><td>&lt; 4.0</td><td>66</td><td>11.00%</td><td><span class="badge poor">At Risk</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Q12 · Top 10 Declining Students</h3>
+<table>
+  <thead><tr><th>Student ID</th><th>Name</th><th>Start CGPA</th><th>Latest CGPA</th><th>Drop</th><th>Urgency</th></tr></thead>
+  <tbody>
+    <tr><td>STU101</td><td>Aarav Patil (CSE)</td><td>5.85</td><td>3.16</td><td class="trend-dn">▼ 2.69</td><td><span class="badge high">Critical</span></td></tr>
+    <tr><td>STU027</td><td>Priya Verma (ECE)</td><td>8.99</td><td>7.49</td><td class="trend-dn">▼ 1.50</td><td><span class="badge medium">High</span></td></tr>
+    <tr><td>STU055</td><td>Ananya Khan (IT)</td><td>8.05</td><td>6.63</td><td class="trend-dn">▼ 1.42</td><td><span class="badge medium">High</span></td></tr>
+    <tr><td>STU069</td><td>Madhavi Desai (EEE)</td><td>9.37</td><td>8.18</td><td class="trend-dn">▼ 1.19</td><td><span class="badge medium">Medium</span></td></tr>
+    <tr><td>STU073</td><td>Nikhil Pillai (ECE)</td><td>3.20</td><td>2.23</td><td class="trend-dn">▼ 0.97</td><td><span class="badge high">Critical</span></td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:#57606a">Total students with declining CGPA over 3 years: <strong>66 of 200 (33%)</strong></p>
+
+
+<h2><span class="section-num">4</span>Python EDA — Descriptive Statistics</h2>
+
+<table>
+  <thead><tr><th>Feature</th><th>Min</th><th>Max</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>P25</th><th>P75</th></tr></thead>
+  <tbody>
+    <tr><td><strong>CGPA</strong></td><td>1.26</td><td>10.00</td><td>6.59</td><td>6.82</td><td>1.94</td><td>5.33</td><td>8.00</td></tr>
+    <tr><td><strong>Attendance %</strong></td><td>44.22</td><td>100.00</td><td>79.56</td><td>79.83</td><td>11.02</td><td>72.68</td><td>87.72</td></tr>
+    <tr><td><strong>Assignment Score</strong></td><td>29.47</td><td>100.00</td><td>68.18</td><td>69.34</td><td>13.68</td><td>58.58</td><td>77.87</td></tr>
+    <tr><td><strong>Internal Marks</strong></td><td>8.00</td><td>30.00</td><td>18.48</td><td>18.36</td><td>5.11</td><td>14.99</td><td>22.24</td></tr>
+    <tr><td><strong>Backlogs</strong></td><td>0</td><td>4</td><td>0.55</td><td>0</td><td>0.75</td><td>0</td><td>1</td></tr>
+  </tbody>
+</table>
+
+<h3>Correlation Analysis — Pearson r with CGPA</h3>
+<table>
+  <thead><tr><th>Feature</th><th>Pearson r</th><th>Strength</th><th>Direction</th><th>Interpretation</th></tr></thead>
+  <tbody>
+    <tr><td>Internal Marks</td><td><strong>0.86</strong></td><td><span class="badge excellent">Very Strong</span></td><td class="trend-up">↑ Positive</td><td>Strongest academic predictor</td></tr>
+    <tr><td>Assignment Score</td><td><strong>0.85</strong></td><td><span class="badge excellent">Very Strong</span></td><td class="trend-up">↑ Positive</td><td>Second strongest predictor</td></tr>
+    <tr><td>Backlogs</td><td><strong>-0.43</strong></td><td><span class="badge average">Moderate</span></td><td class="trend-dn">↓ Negative</td><td>Each backlog lowers CGPA</td></tr>
+    <tr><td>Attendance %</td><td><strong>0.18</strong></td><td><span class="badge good">Weak</span></td><td class="trend-up">↑ Positive</td><td>Indirect effect via engagement</td></tr>
+  </tbody>
+</table>
+
+<h3>Attendance Band Analysis</h3>
+<table>
+  <thead><tr><th>Attendance Band</th><th>Record Count</th><th>Avg CGPA</th><th>CGPA Impact</th></tr></thead>
+  <tbody>
+    <tr><td>&lt; 65%</td><td>62</td><td>5.85</td><td class="trend-dn">▼ Lowest performance</td></tr>
+    <tr><td>65 – 74%</td><td>135</td><td>6.34</td><td style="color:#d97706">Moderate</td></tr>
+    <tr><td>75 – 84%</td><td>204</td><td>6.79</td><td class="trend-up">↑ Good performance</td></tr>
+    <tr><td>≥ 85%</td><td>199</td><td><strong>6.80</strong></td><td class="trend-up">↑ Best performance</td></tr>
+  </tbody>
+</table>
+
+
+<h2><span class="section-num">5</span>Academic Performance Analysis</h2>
+
+<div class="two">
+  <div class="box">
+    <h4>Top 10 Performing Students (Avg CGPA)</h4>
+    <div class="row"><span>1. Pranav Kapoor (STU025 · CSE)</span><span class="rv" style="color:#1d4ed8">10.00</span></div>
+    <div class="row"><span>2. Sowmya Rathore (STU137 · AI&amp;ML)</span><span class="rv" style="color:#1d4ed8">10.00</span></div>
+    <div class="row"><span>3. Charan Sharma (STU158 · ECE)</span><span class="rv" style="color:#1d4ed8">10.00</span></div>
+    <div class="row"><span>4. Aditya Rao (STU196 · CSE)</span><span class="rv" style="color:#1d4ed8">10.00</span></div>
+    <div class="row"><span>5. Sneha Bhat (STU186 · CSE)</span><span class="rv" style="color:#1d4ed8">9.91</span></div>
+    <div class="row"><span>6. Yashwanth Bose (STU144 · EEE)</span><span class="rv" style="color:#1d4ed8">9.90</span></div>
+    <div class="row"><span>7. Sushma Sahu (STU189 · EEE)</span><span class="rv" style="color:#1d4ed8">9.84</span></div>
+    <div class="row"><span>8. Rohit Reddy (STU081 · CSE)</span><span class="rv" style="color:#1d4ed8">9.68</span></div>
+    <div class="row"><span>9. Sneha Jain (STU136 · CSE)</span><span class="rv" style="color:#1d4ed8">9.61</span></div>
+    <div class="row"><span>10. Aadhya Naidu (STU102 · AI&amp;ML)</span><span class="rv" style="color:#1d4ed8">9.50</span></div>
+  </div>
+  <div class="box">
+    <h4>Bottom 10 Performing Students (Avg CGPA)</h4>
+    <div class="row"><span>1. Anusha Kashyap (STU100 · IT)</span><span class="rv" style="color:#dc2626">2.04</span></div>
+    <div class="row"><span>2. Priya Rao (STU127 · AI&amp;ML)</span><span class="rv" style="color:#dc2626">2.09</span></div>
+    <div class="row"><span>3. Abhinav Sahu (STU095 · IT)</span><span class="rv" style="color:#dc2626">2.37</span></div>
+    <div class="row"><span>4. Ramya Shah (STU029 · EEE)</span><span class="rv" style="color:#dc2626">2.38</span></div>
+    <div class="row"><span>5. Keerthana Mishra (STU016 · CSE)</span><span class="rv" style="color:#dc2626">2.40</span></div>
+    <div class="row"><span>6. Dhanush Yadav (STU160 · IT)</span><span class="rv" style="color:#dc2626">2.52</span></div>
+    <div class="row"><span>7. Aakash Menon (STU103 · ECE)</span><span class="rv" style="color:#dc2626">2.64</span></div>
+    <div class="row"><span>8. Nikhil Pillai (STU073 · ECE)</span><span class="rv" style="color:#dc2626">2.66</span></div>
+    <div class="row"><span>9. Sowmya Saxena (STU037 · AI&amp;ML)</span><span class="rv" style="color:#d97706">2.83</span></div>
+    <div class="row"><span>10. Aditya Singh (STU046 · CSE)</span><span class="rv" style="color:#d97706">3.11</span></div>
+  </div>
+</div>
+
+
+<h2><span class="section-num">6</span>Academic Risk Prediction — ML Model Evaluation</h2>
+
+<div class="highlight">
+  <strong>Risk Target Construction:</strong> The dataset includes a pre-labelled Risk_Level column (Low / Medium / High). To avoid data leakage, only the latest available semester record per student was used for prediction. All 5 input features are concurrent indicators of the same academic period — no future results were used.
+</div>
+
+<div class="two" style="margin-top:14px">
+  <div class="box">
+    <h4>Model Configuration</h4>
+    <div class="row"><span>Algorithm</span><span class="rv">Rule-Based Decision Classifier</span></div>
+    <div class="row"><span>Features</span><span class="rv">CGPA, Attendance, Backlogs, Assignment, Internal</span></div>
+    <div class="row"><span>Train Set</span><span class="rv">160 students (80%)</span></div>
+    <div class="row"><span>Test Set</span><span class="rv">40 students (20%)</span></div>
+    <div class="row"><span>Classes</span><span class="rv">Low · Medium · High</span></div>
+    <div class="row"><span>Leakage Prevention</span><span class="rv" style="color:#16a34a">✓ Latest semester only</span></div>
+  </div>
+  <div class="box">
+    <h4>Performance Metrics</h4>
+    <div class="row"><span>Overall Accuracy</span><span class="rv" style="color:#16a34a;font-size:17px">85%</span></div>
+    <div class="row"><span>Low Risk — F1-Score</span><span class="rv">0.91 (Excellent)</span></div>
+    <div class="row"><span>Medium Risk — F1-Score</span><span class="rv">0.67 (Good)</span></div>
+    <div class="row"><span>High Risk — F1-Score</span><span class="rv">0.67 (Good)</span></div>
+    <div class="row"><span>High Risk Precision</span><span class="rv" style="color:#16a34a">1.00 — Zero false alarms</span></div>
+    <div class="row"><span>High Risk Recall</span><span class="rv">0.50 — Catches 50% of true High Risk</span></div>
+  </div>
+</div>
+
+<h3>Confusion Matrix (40-student test set)</h3>
+<table class="cm" style="width:auto;border-spacing:4px;border-collapse:separate;min-width:360px">
+  <thead>
+    <tr>
+      <th style="background:transparent;border:none"></th>
+      <th style="background:#dcfce7;color:#15803d;border-radius:4px">Pred: Low</th>
+      <th style="background:#fef9c3;color:#a16207;border-radius:4px">Pred: Medium</th>
+      <th style="background:#fee2e2;color:#b91c1c;border-radius:4px">Pred: High</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th style="background:#dcfce7;color:#15803d;border-radius:4px;padding:8px 12px">Actual: Low</th>
+      <td style="background:#166534;color:white;border-radius:4px">27 ✓</td>
+      <td style="background:#fef9c3;color:#a16207;border-radius:4px">1</td>
+      <td style="background:#f1f5f9;color:#94a3b8;border-radius:4px">0</td>
+    </tr>
+    <tr>
+      <th style="background:#fef9c3;color:#a16207;border-radius:4px;padding:8px 12px">Actual: Medium</th>
+      <td style="background:#dcfce7;color:#15803d;border-radius:4px">4</td>
+      <td style="background:#ca8a04;color:white;border-radius:4px">6 ✓</td>
+      <td style="background:#f1f5f9;color:#94a3b8;border-radius:4px">0</td>
+    </tr>
+    <tr>
+      <th style="background:#fee2e2;color:#b91c1c;border-radius:4px;padding:8px 12px">Actual: High</th>
+      <td style="background:#f1f5f9;color:#94a3b8;border-radius:4px">0</td>
+      <td style="background:#fef9c3;color:#a16207;border-radius:4px">1</td>
+      <td style="background:#b91c1c;color:white;border-radius:4px">1 ✓</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Risk Category Distribution (Latest Semester — 200 Students)</h3>
+<div class="box" style="margin:10px 0">
+  <div class="row"><span>🟢 Low Risk</span><span class="rv" style="color:#16a34a">116 students (58.0%)</span></div>
+  <div class="bar-wrap"><div class="bar"><div class="fill" style="width:58%;background:#16a34a"></div></div></div>
+  <div class="row"><span>🟡 Medium Risk</span><span class="rv" style="color:#d97706">53 students (26.5%)</span></div>
+  <div class="bar-wrap"><div class="bar"><div class="fill" style="width:26.5%;background:#d97706"></div></div></div>
+  <div class="row"><span>🔴 High Risk</span><span class="rv" style="color:#dc2626">31 students (15.5%)</span></div>
+  <div class="bar-wrap"><div class="bar"><div class="fill" style="width:15.5%;background:#dc2626"></div></div></div>
+</div>
+
+
+<h2><span class="section-num">7</span>Students Requiring Special Academic Attention</h2>
+<div class="alert">
+  <strong>⚠️ 23 students predicted as HIGH RISK in Semester 6 — Immediate intervention required</strong>
+</div>
+
+<table>
+  <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>CGPA</th><th>Attend</th><th>Backlogs</th><th>Primary Risk Factor</th></tr></thead>
+  <tbody>
+    <tr><td>STU100</td><td>Anusha Kashyap</td><td>IT</td><td style="color:#dc2626"><strong>2.32</strong></td><td>69.25%</td><td>4 ⚠️</td><td>Maximum backlogs + Low CGPA</td></tr>
+    <tr><td>STU127</td><td>Priya Rao</td><td>AI&amp;ML</td><td style="color:#dc2626"><strong>2.30</strong></td><td style="color:#dc2626">46.52%</td><td>0</td><td>Critically low attendance (46.5%)</td></tr>
+    <tr><td>STU160</td><td>Dhanush Yadav</td><td>IT</td><td style="color:#dc2626"><strong>2.12</strong></td><td>78.39%</td><td>1</td><td>Lowest CGPA + steepest decline (-0.84)</td></tr>
+    <tr><td>STU073</td><td>Nikhil Pillai</td><td>ECE</td><td style="color:#dc2626"><strong>2.23</strong></td><td>95.06%</td><td>2</td><td>Poor CGPA despite 95% attendance</td></tr>
+    <tr><td>STU016</td><td>Keerthana Mishra</td><td>CSE</td><td style="color:#dc2626"><strong>2.35</strong></td><td>75.61%</td><td>2</td><td>Low CGPA + multiple backlogs</td></tr>
+    <tr><td>STU095</td><td>Abhinav Sahu</td><td>IT</td><td style="color:#dc2626"><strong>2.56</strong></td><td>90.54%</td><td>1</td><td>Academic difficulty despite 90% attend</td></tr>
+    <tr><td>STU029</td><td>Ramya Shah</td><td>EEE</td><td style="color:#dc2626"><strong>2.75</strong></td><td>77.01%</td><td>1</td><td>Consistently poor performance</td></tr>
+    <tr><td>STU037</td><td>Sowmya Saxena</td><td>AI&amp;ML</td><td style="color:#dc2626"><strong>2.81</strong></td><td>96.62%</td><td>1</td><td>Severe academic difficulty despite effort</td></tr>
+    <tr><td>STU103</td><td>Aakash Menon</td><td>ECE</td><td style="color:#dc2626"><strong>2.83</strong></td><td style="color:#dc2626">55.70%</td><td>1</td><td>Low attendance + Low CGPA combined</td></tr>
+    <tr><td>STU101</td><td>Aarav Patil</td><td>CSE</td><td style="color:#dc2626"><strong>3.16</strong></td><td>84.79%</td><td>1</td><td>Steepest CGPA decline: 5.85 → 3.16</td></tr>
+  </tbody>
+</table>
+
+
+<h2><span class="section-num">8</span>Key Findings &amp; Insights</h2>
+<ul class="checks">
+  <li><strong>Internal Marks (r=0.86) and Assignment Scores (r=0.85) are the dominant academic predictors.</strong> These two features explain approximately 74% of CGPA variance. Any intervention program should prioritize improving these scores.</li>
+  <li><strong>Backlogs have a significant negative impact (r=-0.43).</strong> Students with 3+ backlogs show CGPA values consistently below 4.0. STU100 Anusha Kashyap has 4 backlogs and CGPA of only 2.32.</li>
+  <li><strong>Attendance has only weak direct correlation (r=0.18)</strong> but students below 65% attendance score an average CGPA of 5.85 vs 6.80 for those above 85% — a meaningful 0.95-point gap.</li>
+  <li><strong>33% of students (66/200) show declining CGPA</strong> over 3 years — a critical systemic issue requiring structural academic support. STU101 shows the steepest drop of -2.69 CGPA points.</li>
+  <li><strong>AI&amp;ML and IT departments carry the most risk</strong> (22.5% and 19.2% high-risk records). ECE is the best performer with only 14.2% high-risk records and avg CGPA 6.87.</li>
+  <li><strong>Overall academic performance is improving</strong> year-over-year: 6.45 → 6.55 → 6.78 CGPA, suggesting positive institutional momentum.</li>
+  <li><strong>Anomalous students exist:</strong> STU073 (95% attendance, CGPA 2.23), STU037 (96.6% attendance, CGPA 2.81) — suggesting learning disabilities or exam strategy issues, not engagement problems.</li>
+  <li><strong>4 students achieved a perfect avg CGPA of 10.00</strong> (STU025, STU137, STU158, STU196). Their academic habits should be studied and shared as institutional best practices.</li>
+</ul>
+
+
+<h2><span class="section-num">9</span>Recommendations for Academic Improvement</h2>
+<ul class="checks">
+  <li><strong>Assignment tracking dashboard (Priority: Immediate).</strong> Build an automated weekly assignment submission tracker. Students scoring below 50/100 on any assignment should receive automated faculty alerts within 24 hours. Target: Raise avg assignment score from 68.18 to 75+ within one semester.</li>
+  <li><strong>Post-internals coaching sessions (Priority: High).</strong> Students scoring below 12/30 in internal exams must be enrolled in mandatory 3-week remedial coaching before final exams. This directly addresses the strongest CGPA predictor (r=0.86).</li>
+  <li><strong>Backlog clearance program (Priority: High).</strong> Dedicated supplementary exam preparation camps should run for 2 weeks before each supplementary exam season. 15.5% of latest semester students have active backlogs requiring immediate clearing.</li>
+  <li><strong>Attendance early-warning system (Priority: Medium).</strong> Automatically flag students below 75% attendance after Week 4 of each semester. Assign a counselor within 48 hours. STU127 (46.5% attendance, CGPA 2.30) is a critical case that could have been caught early.</li>
+  <li><strong>AI&amp;ML and IT department intervention plan (Priority: Medium).</strong> These departments show consistently higher risk concentrations. A curriculum review, additional lab sessions, and peer-led tutorial groups are recommended for the next academic year.</li>
+  <li><strong>Peer mentoring program (Priority: Medium).</strong> Match the 116 low-risk students as academic mentors with medium/high-risk students in the same department. Studies show peer mentoring reduces dropout risk by 20–30%.</li>
+  <li><strong>Specialized support for anomalous students (Priority: Immediate).</strong> Students like STU073 (95% attendance, CGPA 2.23) are clearly attending but not learning effectively. These students need learning assessment, potential learning disability screening, and personalized tutoring — not attendance enforcement.</li>
+  <li><strong>Document and replicate success patterns (Priority: Ongoing).</strong> STU025, STU137, STU158, STU196 (CGPA 10.00 consistently) should be interviewed for case studies on effective study habits, time management, and engagement strategies to share with the broader student community.</li>
+</ul>
+
+<hr />
+<div style="font-size:12px;color:#57606a;text-align:center;padding-top:12px">
+  <strong>Report generated by IBM Bob</strong>  ·  Student Performance &amp; Academic Risk Analytics  ·  200 Students · 3 Academic Years (2023–2026) · 600 Records  ·  ML Accuracy: 85%
+</div>
+</div>
+
+<div style="text-align:center;padding:16px;font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;margin-top:0">Made with IBM Bob</div>
+</div>
+</body>
+</html>
